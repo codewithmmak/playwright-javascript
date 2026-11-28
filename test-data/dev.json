@@ -1,15 +1,32 @@
 {
   "env": "dev",
-  "home": {
-    "title": "Acme Store",
-    "navLinks": ["All", "Shirts", "Stickers"]
+  "app": {
+    "baseUrl": "https://opensource-demo.orangehrmlive.com",
+    "loginPath": "/web/index.php/auth/login",
+    "dashboardPath": "/web/index.php/dashboard/index",
+    "adminUsersPath": "/web/index.php/admin/viewSystemUsers"
   },
-  "catalog": {
-    "categoryPath": "/search/stickers",
-    "productPath": "/product/acme-sticker",
-    "productName": "Acme Sticker"
+  "dashboard": {
+    "title": "OrangeHRM",
+    "breadcrumb": "Dashboard",
+    "menuItems": [
+      "Admin",
+      "PIM",
+      "Leave",
+      "Time",
+      "Recruitment",
+      "My Info",
+      "Performance",
+      "Dashboard",
+      "Directory",
+      "Maintenance",
+      "Claim",
+      "Buzz"
+    ]
   },
-  "dataDefaults": {
-    "emailDomain": "dev.example.test"
+  "adminUsers": {
+    "heading": "System Users",
+    "searchUsername": "Admin",
+    "unknownUsername": "zz-no-such-user-9371"
   }
 }

@@ -47,7 +47,7 @@ const config = {
     /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
     actionTimeout: 0,
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.BASE_URL || "https://demo.vercel.store",
+    baseURL: process.env.BASE_URL || "https://opensource-demo.orangehrmlive.com",
 
     // screenshot: 'only-on-failure',
     screenshot: isCI ? "only-on-failure" : "only-on-failure",

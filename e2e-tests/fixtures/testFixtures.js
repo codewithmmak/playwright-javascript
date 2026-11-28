@@ -1,6 +1,5 @@
 const base = require("@playwright/test");
 const { loadTestData } = require("../utils/testDataLoader");
-const { generateUniqueEmail, generateOrderRef } = require("../utils/runtimeDataGenerator");
 
 const test = base.test.extend({
   // Playwright requires fixture arg 1 to be object-destructured.
@@ -9,12 +8,15 @@ const test = base.test.extend({
     const data = loadTestData();
     await use(data);
   },
-  runtimeData: async ({ testData }, use) => {
-    const runtime = {
-      uniqueEmail: generateUniqueEmail(testData.dataDefaults?.emailDomain),
-      orderRef: generateOrderRef(),
-    };
-    await use(runtime);
+  // Demo credentials come from the environment (see .env.example), never from files in the repo.
+  // eslint-disable-next-line no-empty-pattern
+  credentials: async ({}, use) => {
+    const username = process.env.ORANGEHRM_USERNAME;
+    const password = process.env.ORANGEHRM_PASSWORD;
+    if (!username || !password) {
+      throw new Error("Set ORANGEHRM_USERNAME and ORANGEHRM_PASSWORD (see .env.example).");
+    }
+    await use({ username, password });
   },
 });
 

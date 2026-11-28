@@ -172,17 +172,23 @@ test("test cart functionality");
 test("check the button");
 ```
 
-### Tags (Future)
+### Tags
 
-When ready to expand, add test categorization:
+Tests are tagged by risk in the title:
+
+- `@smoke`: fast checks of the core pages; run on every PR
+- `@regression`: broader coverage; run in the full suite
+- `@critical`: revenue-critical flows (for example, add to cart)
 
 ```javascript
-test("@smoke @critical should load home page", async ({ page }) => {
+test("@smoke @critical Verify user is able to add product to Cart", async ({ page }) => {
   // Test code
 });
+```
 
-// Run tagged tests:
-// npx playwright test --grep "@smoke"
+```bash
+npm run test:smoke                               # Run only @smoke tests
+npx playwright test --grep "@critical"           # Run only @critical tests
 ```
 
 ---

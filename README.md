@@ -61,21 +61,22 @@ npm run e2e:uat
 ### Example Test
 
 ```javascript
-const { test, expect } = require("@playwright/test");
-const { HomePage } = require("./page-objects/HomePage");
+const { test, expect } = require("./fixtures/testFixtures");
+const { LoginPage } = require("./page-objects/LoginPage");
 
-test.describe("Home Page", () => {
-  test.beforeEach(async ({ page }) => {
-    const home = new HomePage(page);
-    await home.navigate();
+test.describe("OrangeHRM Login Page", () => {
+  test.beforeEach(async ({ page, testData }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.navigate(testData.app.baseUrl + testData.app.loginPath);
   });
 
-  test("should display home page title", async ({ page }) => {
-    const home = new HomePage(page);
-    await expect(page).toHaveTitle("Acme Store");
+  test("@smoke Verify page title", async ({ page }) => {
+    await expect(page).toHaveTitle("OrangeHRM");
   });
 });
 ```
+
+Test data is read from `test-data/<env>.json`. Demo credentials are read from `ORANGEHRM_USERNAME` and `ORANGEHRM_PASSWORD` (see `.env.example`).
 
 ---
 
@@ -85,6 +86,7 @@ test.describe("Home Page", () => {
 
 ```bash
 npm test                     # Run all tests headless
+npm run test:smoke           # Run only @smoke tests (see GUARDRAILS.md, Tags)
 HEADED=true npm test         # Headed mode (watch UI)
 npm run headedTest           # Alias for headed mode
 npx playwright test --debug  # Debug mode with inspector
@@ -100,8 +102,9 @@ CI=true npm test             # Sets CI env var for config conditions
 ### Specific Test Files
 
 ```bash
-npx playwright test e2e-tests/home.spec.js
-npx playwright test e2e-tests/cart.spec.js
+npx playwright test e2e-tests/login.spec.js
+npx playwright test e2e-tests/dashboard.spec.js
+npx playwright test e2e-tests/admin-users.spec.js
 ```
 
 ### Reporter Options
@@ -211,13 +214,13 @@ See [SauceLabs Playwright Docs](https://docs.saucelabs.com/web-apps/automated-te
 ```
 playwright-javascript/
 ├── e2e-tests/
-│   ├── home.spec.js           # Home page test suite
-│   ├── search.spec.js         # Search/navigation test suite
-│   ├── cart.spec.js           # Cart/add-to-cart test suite
+│   ├── login.spec.js          # OrangeHRM login page tests
+│   ├── dashboard.spec.js      # Dashboard after sign-in
+│   ├── admin-users.spec.js    # Admin user search (critical journey)
 │   └── page-objects/
-│       ├── HomePage.js
-│       ├── SearchPage.js
-│       └── CartPage.js
+│       ├── LoginPage.js
+│       ├── DashboardPage.js
+│       └── AdminUsersPage.js
 ├── playwright.config.js       # Main Playwright config
 ├── e2e.config.js              # E2E-specific config variant
 ├── saucelabs.config.js        # Cloud execution config
