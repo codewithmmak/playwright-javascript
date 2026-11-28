@@ -11,6 +11,16 @@ checks. Each job uses a GitHub Environment, which scopes the credentials to that
 | Nightly          | `.github/workflows/nightly.yml`    | 02:00 UTC daily, or manual       | `qa` and `staging` (matrix) | Smoke and integration                                               |
 | Production smoke | `.github/workflows/prod-smoke.yml` | 06:00 UTC on weekdays, or manual | `production`                | Production smoke (`@prod`)                                          |
 | Sauce Labs       | `.github/workflows/sauce.yml`      | manual only                      | `dev`                       | Validate and run on Sauce Labs (see [sauce-labs.md](sauce-labs.md)) |
+| Dependency audit | `.github/workflows/audit.yml`      | 05:00 UTC on Mondays, or manual  | none                        | `bun audit` against the npm advisory database                       |
+
+## Failed scheduled runs
+
+When a scheduled nightly or production smoke run fails, a `report-failure` job opens one issue titled
+`Scheduled run failed: <workflow>`, labelled `scheduled-failure`, and links the run. Later failures add a comment to
+that open issue rather than opening another. Close the issue once the failure is fixed. Manual runs do not open issues.
+
+The job requests only `issues: write`, and it runs only for scheduled events. Failure issues are created only after the
+scheduled-runs switch is set (see Turning on scheduled runs).
 
 ## CI stages
 
