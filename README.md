@@ -149,8 +149,14 @@ All output goes under `reports/`:
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request to `main`: format check, lint, and the test run. It uploads
-`reports/` as an artifact. Repository secrets `ORANGEHRM_USERNAME` and `ORANGEHRM_PASSWORD` supply the demo login.
+| Workflow         | When                                  | Environment     | Runs                               |
+| ---------------- | ------------------------------------- | --------------- | ---------------------------------- |
+| `ci.yml`         | every pull request and push to `main` | `dev`           | format check, lint, `@smoke` tests |
+| `nightly.yml`    | 02:00 UTC daily, or on demand         | `qa`, `staging` | `@smoke` and `@integration`        |
+| `prod-smoke.yml` | weekdays 06:00 UTC, or on demand      | `production`    | `@prod` only (read-only)           |
+
+Each job uses a GitHub Environment, so `E2E_USERNAME` and `E2E_PASSWORD` are scoped per environment. Reports are
+uploaded as artifacts. Setup steps, secrets, and branch protection are in [docs/ci-cd.md](docs/ci-cd.md).
 
 Quality rules and hook details are in [docs/guardrails.md](docs/guardrails.md).
 
