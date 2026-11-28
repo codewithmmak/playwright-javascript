@@ -23,6 +23,7 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:integration": "playwright test --grep @integration",
     "test:prod": "playwright test --grep @prod",
+    "test:nightly": "playwright test --grep \"@smoke|@integration\"",
     "test:dev": "cross-env TEST_ENV=dev playwright test",
     "test:qa": "cross-env TEST_ENV=qa playwright test",
     "test:staging": "cross-env TEST_ENV=staging playwright test",
