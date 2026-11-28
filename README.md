@@ -1,246 +1,164 @@
-# Playwright and JavaScript Test Automation Framework
+# Playwright JavaScript Test Framework
 
-**Status:** ✅ Hardened & Production-Ready
+End-to-end tests written with [Playwright](https://playwright.dev) and JavaScript. The framework uses the Page Object
+Model, tagged suites (`@smoke`, `@integration`, `@prod`), four environments (dev, qa, staging, production), and
+[Monocart](https://github.com/cenfun/monocart-reporter) reports. It runs with [Bun](https://bun.sh).
 
-## Features of this framework
+The sample suite tests the public [OrangeHRM demo](https://opensource-demo.orangehrmlive.com). All four environments
+point at that demo until real URLs are provided.
 
-- [Design Pattern: Page Object Model](https://playwright.dev/docs/test-pom) — Clean separation of test logic and UI interactions
-- [Resilient Selectors](https://playwright.dev/docs/locators) — Prefer role-based and attribute-based locators over brittle XPath
-- [Reporting: Allure](https://www.npmjs.com/package/allure-playwright) — Rich HTML/Allure reports with traces and screenshots
-- [Cloud Integration: SauceLabs](https://saucelabs.com/) — Multi-browser cloud execution support
-- [CI/CD-Optimized](#cicd-execution) — Headless by default, artifact capture only on failure
-- [State-Based Waits](https://playwright.dev/docs/test-assertions) — No hard `waitForTimeout` calls; all delays are deterministic
+## Features
 
----
+- **Page Object Model:** locators and actions live in `src/pages/`. Assertions live in the specs.
+- **Independent data:** application data is in `src/data/`, environment settings in `config/environments/`, and
+  credentials only in environment variables. Each test starts from a clean browser state.
+- **Tags:** `@smoke` (every pull request), `@integration` (nightly), `@prod` (safe for production).
+- **Environments:** select one with `TEST_ENV`. Production is read-only: only `@prod` tests may run there.
+- **Reports:** everything is written under `reports/` (Monocart, HTML, JUnit, traces).
+- **Quality gates:** Prettier, ESLint with Playwright rules, Husky pre-commit hooks, and CI.
 
-## Getting started
+## Quick start
 
-### Pre-requisites
-
-- Node.js 18+ and npm 8+
-- Git (recommended)
-- Visual Studio Code with [GitLens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens) and [Playwright Test for VSCode](https://marketplace.visualstudio.com/items?itemName=ms-playwright.playwright)
-
-### Setup
+**Prerequisites:** [Bun](https://bun.sh) 1.1 or later, Node.js 20 or later (Playwright runs on Node), and Git.
 
 ```bash
-# Clone and install
-git clone <repo-url>
-cd playwright-javascript
-npm install
-
-# Verify environment
-npm run sauce:check
-
-# Run tests
-npm test                    # Headless, all reporters
-npm run test:ci              # For CI pipelines
-npm run e2e                 # E2E config variant
-HEADED=true npm test        # Interactive (headed) mode
-
-# Run by environment
-npm run test:dev
-npm run test:qa
-npm run test:uat
-
-npm run e2e:dev
-npm run e2e:qa
-npm run e2e:uat
+bun install
+bunx playwright install chromium
+cp .env.example .env          # then set E2E_USERNAME and E2E_PASSWORD
+bun run test:smoke
+bun run report:monocart       # open the report
 ```
 
----
+On Windows PowerShell, use `copy .env.example .env`.
 
-## How to write Tests
+## How a run works
 
-- Add new spec under `e2e-tests/` folder as `<feature>.spec.js`
-- Create or reuse a page object module in `e2e-tests/page-objects/<Feature>Page.js`
-- **Use robust selectors:** `getByRole()`, `getByLabel()`, `getByPlaceholder()`, or stable CSS/attribute selectors
-- **Avoid brittle selectors:** XPath with text content, CSS module class names, DOM structure dependencies
-- **Use state-based waits:** `expect(locator).toBeVisible/Enabled/Disabled()`, `page.waitForFunction()`, never raw `waitForTimeout()`
+```mermaid
+flowchart LR
+    A["TEST_ENV and .env"] --> B["config/environments/[env].json"]
+    B --> C["playwright.config.js: baseURL, reporters, projects"]
+    C --> D{"Environment is production?"}
+    D -- "yes" --> E["Only @prod tests run"]
+    D -- "no" --> F["Tags select tests (--grep)"]
+    E --> G["setup project logs in"]
+    F --> G
+    G --> H["Specs run with saved session"]
+    H --> I["Reports written to reports/"]
+```
 
-### Example Test
+_Text alternative:_ the environment is chosen from `TEST_ENV`. Production limits the run to `@prod` tests. The setup
+project logs in once and saves the session. The specs then run, and the reports are written to `reports/`.
+
+## Environments and tags
+
+| Environment | `TEST_ENV`      | Read-only | Tags that may run                 |
+| ----------- | --------------- | --------- | --------------------------------- |
+| Development | `dev` (default) | no        | `@smoke`, `@integration`, `@prod` |
+| QA          | `qa`            | no        | `@smoke`, `@integration`, `@prod` |
+| Staging     | `staging`       | no        | `@smoke`, `@integration`, `@prod` |
+| Production  | `production`    | **yes**   | `@prod` only                      |
+
+Tags:
+
+- `@smoke`: fast checks of core pages. Runs on every pull request.
+- `@integration`: multi-step flows across pages. Runs nightly on QA and staging.
+- `@prod`: read-only checks safe for production. A test can carry several tags, for example `@smoke @prod`.
+
+## Commands
+
+| Command                           | What it does                                              |
+| --------------------------------- | --------------------------------------------------------- |
+| `bun run test`                    | Run the full suite in the selected environment            |
+| `bun run test:smoke`              | Run `@smoke` tests                                        |
+| `bun run test:integration`        | Run `@integration` tests                                  |
+| `bun run test:prod`               | Run `@prod` tests                                         |
+| `bun run test:dev`                | Full suite with `TEST_ENV=dev`                            |
+| `bun run test:qa`                 | Full suite with `TEST_ENV=qa`                             |
+| `bun run test:staging`            | Full suite with `TEST_ENV=staging`                        |
+| `bun run test:production`         | Full suite with `TEST_ENV=production` (only `@prod` runs) |
+| `bun run test:headed`             | Run with a visible browser                                |
+| `bun run test:ci`                 | Clean `reports/` and run the suite (used by CI)           |
+| `bun run lint` / `lint:fix`       | ESLint, optionally with auto-fix                          |
+| `bun run format` / `format:check` | Prettier, optionally check only                           |
+| `bun run report:html`             | Open the Playwright HTML report                           |
+| `bun run report:monocart`         | Open the Monocart report                                  |
+| `bun run clean`                   | Delete `reports/`                                         |
+| `bun run sauce:check`             | Validate the SauceLabs configuration                      |
+
+`test:prod` filters by the `@prod` tag. `test:production` selects the production environment. They are different:
+`TEST_ENV=production bun run test:prod` combines both.
+
+## Project structure
+
+```
+.
+├── config/environments/     dev, qa, staging, production settings (base URL, read-only flag)
+├── src/
+│   ├── config/              environment loader, tag constants, shared paths
+│   ├── data/                application routes and expected values
+│   ├── fixtures/            Playwright fixtures and the production guard
+│   ├── pages/               page objects (BasePage and one class per page)
+│   └── reporters/           custom console reporter
+├── tests/
+│   ├── auth/                login setup and login page tests
+│   ├── dashboard/           dashboard tests
+│   └── admin/               admin user tests
+├── scripts/                 helper scripts (opens the Monocart report)
+├── docs/                    guardrails and test plans
+├── playwright.config.js     one config for every environment
+├── saucelabs.config.js      SauceLabs cloud execution
+├── eslint.config.js         lint rules
+├── .github/workflows/       CI
+└── reports/                 generated output (git-ignored)
+```
+
+## Writing a test
 
 ```javascript
-const { test, expect } = require("./fixtures/testFixtures");
-const { LoginPage } = require("./page-objects/LoginPage");
+const { test, expect } = require("../../src/fixtures");
+const { TAGS } = require("../../src/config/tags");
 
-test.describe("OrangeHRM Login Page", () => {
-  test.beforeEach(async ({ page, testData }) => {
-    const loginPage = new LoginPage(page);
-    await loginPage.navigate(testData.app.baseUrl + testData.app.loginPath);
+test.describe("Dashboard", () => {
+  test.beforeEach(async ({ dashboardPage }) => {
+    await dashboardPage.open();
   });
 
-  test("@smoke Verify page title", async ({ page }) => {
-    await expect(page).toHaveTitle("OrangeHRM");
-  });
+  test(
+    "Verify dashboard title and breadcrumb",
+    { tag: [TAGS.SMOKE, TAGS.PROD] },
+    async ({ page, dashboardPage, testData }) => {
+      await expect(page).toHaveTitle(testData.dashboard.title);
+      await expect(dashboardPage.breadcrumb).toHaveText(testData.dashboard.breadcrumb);
+    }
+  );
 });
 ```
 
-Test data is read from `test-data/<env>.json`. Demo credentials are read from `ORANGEHRM_USERNAME` and `ORANGEHRM_PASSWORD` (see `.env.example`).
+Rules: import `test` from `src/fixtures`, tag every test, keep assertions in the spec, and never use fixed sleeps.
 
----
+## Reports
 
-## Running Tests
+All output goes under `reports/`:
 
-### Local Development
+| Output                 | Location                                                            |
+| ---------------------- | ------------------------------------------------------------------- |
+| Monocart report        | `reports/monocart/index.html` (open with `bun run report:monocart`) |
+| Playwright HTML report | `reports/html/` (open with `bun run report:html`)                   |
+| JUnit XML (CI)         | `reports/junit/results.xml`                                         |
+| Traces and screenshots | `reports/test-results/`                                             |
 
-```bash
-npm test                     # Run all tests headless
-npm run test:smoke           # Run only @smoke tests (see GUARDRAILS.md, Tags)
-HEADED=true npm test         # Headed mode (watch UI)
-npm run headedTest           # Alias for headed mode
-npx playwright test --debug  # Debug mode with inspector
-```
+## CI
 
-### CI/CD Pipelines
+`.github/workflows/ci.yml` runs on every pull request to `main`: format check, lint, and the test run. It uploads
+`reports/` as an artifact. Repository secrets `ORANGEHRM_USERNAME` and `ORANGEHRM_PASSWORD` supply the demo login.
 
-```bash
-npm run test:ci              # Optimized for CI: headless=true, artifacts=on-failure
-CI=true npm test             # Sets CI env var for config conditions
-```
+Quality rules and hook details are in [docs/guardrails.md](docs/guardrails.md).
 
-### Specific Test Files
+## Contributing
 
-```bash
-npx playwright test e2e-tests/login.spec.js
-npx playwright test e2e-tests/dashboard.spec.js
-npx playwright test e2e-tests/admin-users.spec.js
-```
+Read [AGENTS.md](AGENTS.md) before making changes. Keep pull requests small, and update this README and the
+relevant doc in the same pull request as any change to scripts, environments, tags, or quality gates.
 
-### Reporter Options
+## License
 
-```bash
-npm run test-list-reporter   # Minimal output
-npm run test-line-reporter   # Single-line per test
-npm run test-html-reporter   # Full HTML report
-npm run e2e-commandline-reporter  # Multiple reporters + Allure
-```
-
----
-
-## Reports and Artifacts
-
-### HTML Report
-
-```bash
-npx playwright show-report              # Open latest HTML report
-# Or navigate to: ./playwright-report/index.html
-```
-
-### Allure Report
-
-```bash
-npm run allure-report        # Generate and open Allure report
-npx allure generate ./allure-results && allure open  # Manual
-```
-
-### Screenshots & Traces
-
-- Captured in `./test-results/` on test failure
-- Traces can be viewed with: `npx playwright show-trace <trace-file>.zip`
-
----
-
-## CI/CD Execution
-
-### Environment Variables
-
-- `CI=true` — Triggers CI-specific config (headless, single worker, retries=2)
-- `HEADED=true` — Forces headed mode even in CI (for debugging)
-- `DEBUG=pw:api` — Enable Playwright debug logging
-- `ENV_FILE=.env.dev|.env.qa|.env.uat` — Selects environment file for base URL and env-specific values
-
-### Environment Files
-
-- `.env.dev` for development testing
-- `.env.qa` for QA validation
-- `.env.uat` for UAT validation
-- `.env.example` as template for creating environment files
-
-### Example GitHub Actions
-
-```yaml
-- name: Run tests
-  run: npm run test:ci
-  env:
-    CI: true
-
-- name: Upload test results
-  if: failure()
-  uses: actions/upload-artifact@v3
-  with:
-    name: test-results
-    path: test-results/
-```
-
----
-
-## Cloud Execution: SauceLabs
-
-### Setup
-
-1. Obtain SauceLabs credentials from https://saucelabs.com/
-2. Set environment variables:
-   - **Windows PowerShell:** `$env:SAUCE_USERNAME="YOUR_USERNAME"` and `$env:SAUCE_ACCESS_KEY="YOUR_KEY"`
-   - **macOS/Linux:** `export SAUCE_USERNAME="YOUR_USERNAME"` and `export SAUCE_ACCESS_KEY="YOUR_KEY"`
-
-3. Validate config:
-   ```bash
-   npm run sauce:check
-   ```
-
-### Run on SauceLabs
-
-```bash
-saucectl run -c saucelabs.config.js
-```
-
-See [SauceLabs Playwright Docs](https://docs.saucelabs.com/web-apps/automated-testing/playwright/quickstart/) for advanced setup.
-
----
-
-## Best Practices
-
-1. **Selectors First:** Always prefer accessibility locators (`getByRole`) over implementation details
-2. **No Magic Waits:** Remove `waitForTimeout()`; use `expect()` assertions which include waits
-3. **POM Cleanliness:** Keep page objects focused on UI interactions, not test logic
-4. **Parallel Testing:** Leverage `workers: auto` in config; ensure tests are isolated
-5. **CI-First Config:** Default settings support CI; developers opt-in to headed mode
-
----
-
-## Project Structure
-
-```
-playwright-javascript/
-├── e2e-tests/
-│   ├── login.spec.js          # OrangeHRM login page tests
-│   ├── dashboard.spec.js      # Dashboard after sign-in
-│   ├── admin-users.spec.js    # Admin user search (critical journey)
-│   └── page-objects/
-│       ├── LoginPage.js
-│       ├── DashboardPage.js
-│       └── AdminUsersPage.js
-├── playwright.config.js       # Main Playwright config
-├── e2e.config.js              # E2E-specific config variant
-├── saucelabs.config.js        # Cloud execution config
-├── my-awesome-reporter.js     # Custom test reporter
-├── package.json
-├── README.md
-└── test-results/              # Test artifacts (gitignored)
-```
-
----
-
-## Support & Contributions
-
-For issues, feature requests, or improvements, please:
-
-1. Check existing test logs in `./test-results/`
-2. Run `npm run sauce:check` to validate external config
-3. Review recent changes in git history
-4. Submit an issue or PR with test logs and environment details
-
----
-
-**Last Updated:** May 2026 | **Framework Version:** 1.0.0 (Hardened)
+MIT. See [LICENSE](LICENSE).

@@ -1,14 +1,9 @@
 # Generated or installed output
 node_modules/
-test-results/
-playwright-report/
-allure-report/
-allure-results/
+reports/
+playwright/
 coverage/
 .husky/_/
-
-# Lockfile is managed by npm
-package-lock.json
 
 # Vendored third-party skill copies: do not reformat upstream content
 .agents/

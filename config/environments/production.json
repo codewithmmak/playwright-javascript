@@ -1,0 +1,6 @@
+{
+  "name": "production",
+  "description": "Production environment. Placeholder: points at the OrangeHRM demo until a real production URL is provided. Read-only: only @prod tests may run.",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com",
+  "readOnly": true
+}
