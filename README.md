@@ -149,10 +149,24 @@ All output goes under `reports/`:
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request to `main`: format check, lint, and the test run. It uploads
-`reports/` as an artifact. Repository secrets `ORANGEHRM_USERNAME` and `ORANGEHRM_PASSWORD` supply the demo login.
+| Workflow         | When                                  | Environment     | Runs                               |
+| ---------------- | ------------------------------------- | --------------- | ---------------------------------- |
+| `ci.yml`         | every pull request and push to `main` | `dev`           | format check, lint, `@smoke` tests |
+| `nightly.yml`    | 02:00 UTC daily, or on demand         | `qa`, `staging` | `@smoke` and `@integration`        |
+| `prod-smoke.yml` | weekdays 06:00 UTC, or on demand      | `production`    | `@prod` only (read-only)           |
 
-Quality rules and hook details are in [docs/guardrails.md](docs/guardrails.md).
+Each job uses a GitHub Environment, so `E2E_USERNAME` and `E2E_PASSWORD` are scoped per environment. Reports are
+uploaded as artifacts. Setup steps, secrets, and branch protection are in [docs/ci-cd.md](docs/ci-cd.md).
+
+## Documentation
+
+The full guides are in [docs/](docs/README.md):
+
+- [Getting started](docs/getting-started.md) and [troubleshooting](docs/troubleshooting.md)
+- [Architecture](docs/architecture.md), [environments](docs/environments.md), and [tagging](docs/tagging.md)
+- [Writing tests](docs/writing-tests.md) and [test data](docs/test-data.md)
+- [Reporting](docs/reporting.md), [CI/CD](docs/ci-cd.md), and [guardrails](docs/guardrails.md)
+- [Architecture decisions](docs/adr/README.md)
 
 ## Contributing
 

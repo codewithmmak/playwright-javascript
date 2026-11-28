@@ -1,4 +1,20 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:base"]
+  "extends": ["config:recommended"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "packageRules": [
+    {
+      "description": "Keep Playwright and its browsers in one reviewable update",
+      "matchPackageNames": ["@playwright/test"],
+      "groupName": "playwright"
+    },
+    {
+      "description": "Pin GitHub Actions to commit SHAs and update them with a comment",
+      "matchManagers": ["github-actions"],
+      "pinDigests": true
+    }
+  ]
 }

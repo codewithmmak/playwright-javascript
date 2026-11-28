@@ -1,22 +1,32 @@
 name: CI
 
+# Runs on every pull request and push to main. Uses the `dev` GitHub Environment for credentials.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  ci:
-    name: Lint, Format & E2E Tests
+  checks:
+    name: Format, lint, and smoke tests (dev)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -30,18 +40,18 @@ jobs:
       - name: Install Playwright browser
         run: bunx playwright install --with-deps chromium
 
-      - name: Run tests
-        run: bun run test:ci
+      - name: Smoke tests on dev
+        run: bun run test:smoke
         env:
           TEST_ENV: dev
-          # Repository secrets are mapped to the variables the tests read.
-          E2E_USERNAME: ${{ secrets.ORANGEHRM_USERNAME }}
-          E2E_PASSWORD: ${{ secrets.ORANGEHRM_PASSWORD }}
+          E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
 
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: reports
+          name: reports-ci-${{ github.run_id }}
           path: reports/
           if-no-files-found: ignore
+          retention-days: 14
