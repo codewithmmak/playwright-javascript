@@ -17,7 +17,7 @@ Keep AI-generated changes reliable, testable, and aligned with framework standar
 
 1. `bun run format:check`
 2. `bun run lint`
-3. `bun run test:smoke` (the full suite runs nightly; see `docs/ci-cd.md`)
+3. `bun run test:smoke`. The nightly job runs `@smoke` and `@integration`, which together cover every current test. See `docs/ci-cd.md`.
 
 ## Repository Conventions
 
@@ -32,7 +32,8 @@ Keep AI-generated changes reliable, testable, and aligned with framework standar
 ## Production Rule
 
 `@prod` tests are the only tests allowed in production. They must be read-only: no records created, changed, or
-deleted, and no failed logins that could lock an account. The fixture guard in `src/fixtures/index.js` enforces this.
+deleted, and no failed logins that could lock an account. The config filter and the fixture guard enforce the tag only.
+Read-only behavior is checked in review, so review every new `@prod` test against this rule.
 
 ## Documentation Rule
 
