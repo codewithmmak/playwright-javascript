@@ -2,7 +2,6 @@
 
 **Status:** ✅ Hardened & Production-Ready
 
-
 ## Features of this framework
 
 - [Design Pattern: Page Object Model](https://playwright.dev/docs/test-pom) — Clean separation of test logic and UI interactions
