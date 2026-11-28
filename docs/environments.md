@@ -56,16 +56,17 @@ flowchart TD
     SEL --> GUARD{"Fixture guard: test tagged @prod or setup project?"}
     GUARD -- "yes" --> RUN["Test runs"]
     GUARD -- "no" --> FAIL["Test fails before it starts, with a clear message"]
-    CLI["--grep override on the command line"] --> GUARD
+    CHG["Config filter removed or changed"] --> GUARD
 ```
 
-_Text alternative:_ in production, the config selects only `@prod` tests. The fixture guard then checks every test that
-starts. A test that is not tagged `@prod` and is not in the setup project fails immediately. This catches a
-`--grep` override on the command line.
+_Text alternative:_ in production, the config selects only `@prod` tests. The fixture guard checks every test that starts,
+and fails any test that is not tagged `@prod` and is not in the setup project. The guard is a backup for the config
+filter: it applies if that filter is removed or changed.
 
-1. **Config filter:** `playwright.config.js` sets `grep: /@prod/` when `readOnly` is true.
+1. **Config filter:** `playwright.config.js` sets `grep: /@prod/` when `readOnly` is true. A `--grep` on the command line
+   is combined with this filter, so it can only narrow the selection. It cannot select a non-`@prod` test.
 2. **Fixture guard:** `src/fixtures/index.js` runs for every test. It refuses any test in a read-only environment unless
-   the test is tagged `@prod` (or belongs to the setup project).
+   the test is tagged `@prod` (or belongs to the setup project). It is a backup for the config filter.
 3. **Test rules:** `@prod` tests must be read-only. See [tagging](tagging.md).
 
 ## Adding an environment

@@ -68,11 +68,12 @@ Open the failing test's trace in `reports/test-results/` to see the alert.
 
 ### `Refusing to run "<title>" in production`
 
-**Cause:** the production guard blocked a test that is not tagged `@prod`. This happens when `TEST_ENV=production` is
-combined with a `--grep` that matches non-`@prod` tests.
+**Cause:** the production guard blocked a test that is not tagged `@prod`. The config filter normally prevents this, so the
+guard runs only when that filter has been removed or changed.
 
-**Fix:** run only `@prod` tests in production, for example `bun run test:production`. If the test should run in
-production, make it read-only and tag it `@prod`. See [tagging](tagging.md).
+**Fix:** restore the `grep: /@prod/` filter in `playwright.config.js`, and run only `@prod` tests in production, for
+example `bun run test:production`. If the test should run in production, make it read-only and tag it `@prod`. See
+[tagging](tagging.md).
 
 ### Tests are skipped or fewer than expected run
 
