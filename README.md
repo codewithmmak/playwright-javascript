@@ -149,11 +149,14 @@ All output goes under `reports/`:
 
 ## CI
 
-| Workflow         | When                                  | Environment     | Runs                               |
-| ---------------- | ------------------------------------- | --------------- | ---------------------------------- |
-| `ci.yml`         | every pull request and push to `main` | `dev`           | format check, lint, `@smoke` tests |
-| `nightly.yml`    | 02:00 UTC daily, or on demand         | `qa`, `staging` | `@smoke` and `@integration`        |
-| `prod-smoke.yml` | weekdays 06:00 UTC, or on demand      | `production`    | `@prod` only (read-only)           |
+| Workflow         | When                                  | Environment     | Runs                                                      |
+| ---------------- | ------------------------------------- | --------------- | --------------------------------------------------------- |
+| `ci.yml`         | every pull request and push to `main` | `dev` (smoke)   | format check and lint in parallel, then `@smoke`, then CI |
+| `nightly.yml`    | 02:00 UTC daily, or on demand         | `qa`, `staging` | `@smoke` and `@integration`                               |
+| `prod-smoke.yml` | weekdays 06:00 UTC, or on demand      | `production`    | `@prod` only (read-only)                                  |
+
+The CI workflow shows each stage as its own job. The aggregate **CI** check is the one branch protection requires.
+Each run writes a summary table and uploads `reports/`. See [docs/ci-cd.md](docs/ci-cd.md).
 
 Each job uses a GitHub Environment, so `E2E_USERNAME` and `E2E_PASSWORD` are scoped per environment. Reports are
 uploaded as artifacts. Setup steps, secrets, and branch protection are in [docs/ci-cd.md](docs/ci-cd.md).

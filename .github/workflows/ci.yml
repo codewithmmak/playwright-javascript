@@ -1,6 +1,8 @@
 name: CI
 
-# Runs on every pull request and push to main. Uses the `dev` GitHub Environment for credentials.
+# Pipeline stages: Format check and Lint run in parallel. Smoke tests (dev) run only when both pass.
+# The aggregate job "CI" passes only when every stage succeeded. Branch protection requires "CI".
+# See docs/ci-cd.md.
 on:
   push:
     branches: [main]
@@ -15,8 +17,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Format, lint, and smoke tests (dev)
+  format:
+    name: Format check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Check formatting
+        run: bun run format:check
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Lint
+        run: bun run lint
+
+  smoke:
+    name: Smoke tests (dev)
+    needs: [format, lint]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: dev
@@ -26,26 +59,23 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        uses: ./.github/actions/setup-bun
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Setup Playwright
+        uses: ./.github/actions/setup-playwright
 
-      - name: Format check
-        run: bun run format:check
-
-      - name: Lint
-        run: bun run lint
-
-      - name: Install Playwright browser
-        run: bunx playwright install --with-deps chromium
-
-      - name: Smoke tests on dev
+      - name: Run smoke tests
         run: bun run test:smoke
         env:
           TEST_ENV: dev
           E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+
+      - name: Summary
+        if: always()
+        run: node scripts/ci-summary.js "Smoke tests" "reports-ci-${{ github.run_id }}"
+        env:
+          TEST_ENV: dev
 
       - name: Upload reports
         if: always()
@@ -55,3 +85,23 @@ jobs:
           path: reports/
           if-no-files-found: ignore
           retention-days: 14
+
+  ci:
+    name: CI
+    needs: [format, lint, smoke]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Require every stage to succeed
+        env:
+          FORMAT: ${{ needs.format.result }}
+          LINT: ${{ needs.lint.result }}
+          SMOKE: ${{ needs.smoke.result }}
+        run: |
+          echo "format=$FORMAT lint=$LINT smoke=$SMOKE"
+          if [ "$FORMAT" != "success" ] || [ "$LINT" != "success" ] || [ "$SMOKE" != "success" ]; then
+            echo "At least one stage did not succeed."
+            exit 1
+          fi

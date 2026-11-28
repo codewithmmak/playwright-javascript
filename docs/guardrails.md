@@ -124,15 +124,13 @@ bun run test:prod          # @prod only
 
 ## CI quality gates
 
-`.github/workflows/ci.yml` runs on every pull request to `main`:
+`.github/workflows/ci.yml` runs on every pull request to `main`, as three stages:
 
-```yaml
-- run: bun run format:check # Fails on formatting drift
-- run: bun run lint # Fails on lint errors
-- run: bun run test:smoke # Fails if a @smoke test fails
-```
+1. **Format check** (`bun run format:check`) and **Lint** (`bun run lint`) run in parallel. Each fails on its own problems.
+2. **Smoke tests (dev)** (`bun run test:smoke`) runs only when both pass. It fails if a `@smoke` test fails.
+3. **CI** passes only when all three succeeded. Branch protection requires this check.
 
-All three must pass before merge. Do not weaken them to get a change through. If a check is wrong, fix the check in its own PR.
+All three stages must pass before merge. Do not weaken them to get a change through. If a check is wrong, fix the check in its own PR.
 
 ---
 

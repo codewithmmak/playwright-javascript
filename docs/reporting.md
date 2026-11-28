@@ -65,6 +65,13 @@ Each workflow uploads `reports/` as an artifact named for the workflow and run:
 
 Download an artifact from the run summary, unzip it, and open `monocart/index.html`.
 
+## Run summary
+
+Each CI, nightly, and production run writes a short table to the run's summary page. It shows the environment, the
+number of tests, passed, failed, and skipped, and names the artifact that holds the full report. The table is built from
+`reports/junit/results.xml` by `scripts/ci-summary.js`. If that file is missing, the summary says so and the run is not
+failed.
+
 ## Why Monocart instead of Allure
 
 See [ADR 0002](adr/0002-monocart-over-allure.md).

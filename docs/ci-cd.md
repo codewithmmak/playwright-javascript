@@ -5,28 +5,75 @@ checks. Each job uses a GitHub Environment, which scopes the credentials to that
 
 ## Workflows
 
-| Workflow         | File                               | Trigger                          | Environment                 | Tests                        |
-| ---------------- | ---------------------------------- | -------------------------------- | --------------------------- | ---------------------------- |
-| CI               | `.github/workflows/ci.yml`         | pull request and push to `main`  | `dev`                       | format check, lint, `@smoke` |
-| Nightly          | `.github/workflows/nightly.yml`    | 02:00 UTC daily, or manual       | `qa` and `staging` (matrix) | `@smoke` and `@integration`  |
-| Production smoke | `.github/workflows/prod-smoke.yml` | 06:00 UTC on weekdays, or manual | `production`                | `@prod` only                 |
+| Workflow         | File                               | Trigger                          | Environment                 | Stages                                    |
+| ---------------- | ---------------------------------- | -------------------------------- | --------------------------- | ----------------------------------------- |
+| CI               | `.github/workflows/ci.yml`         | pull request and push to `main`  | `dev` (smoke stage only)    | Format check, Lint, Smoke tests (dev), CI |
+| Nightly          | `.github/workflows/nightly.yml`    | 02:00 UTC daily, or manual       | `qa` and `staging` (matrix) | Smoke and integration                     |
+| Production smoke | `.github/workflows/prod-smoke.yml` | 06:00 UTC on weekdays, or manual | `production`                | Production smoke (`@prod`)                |
+
+## CI stages
+
+The CI workflow has four jobs. Each one appears as its own box in the Actions graph.
+
+```mermaid
+flowchart LR
+    F["Format check"] --> S["Smoke tests (dev)"]
+    L["Lint"] --> S
+    F --> C["CI"]
+    L --> C
+    S --> C
+```
+
+_Text alternative:_ Format check and Lint run in parallel. Smoke tests (dev) run only when both pass. The final job, CI,
+passes only when all three succeeded. Branch protection requires CI.
+
+| Job      | Shown as          | Waits for                 | Environment | Purpose                                                                   |
+| -------- | ----------------- | ------------------------- | ----------- | ------------------------------------------------------------------------- |
+| `format` | Format check      | nothing                   | none        | `bun run format:check`                                                    |
+| `lint`   | Lint              | nothing                   | none        | `bun run lint`                                                            |
+| `smoke`  | Smoke tests (dev) | `format`, `lint`          | `dev`       | Browser install, `bun run test:smoke`, summary, report upload             |
+| `ci`     | CI                | `format`, `lint`, `smoke` | none        | Fails unless every stage succeeded, including skipped or cancelled stages |
+
+Format and Lint need no secrets, so they also run for pull requests from forks. Only the smoke stage selects the `dev`
+Environment, because only it needs `E2E_USERNAME` and `E2E_PASSWORD`.
+
+A failed gate skips the smoke stage. The CI job then fails, because a skipped stage is not a success.
+
+## Nightly and production
+
+Both workflows have one test stage, so they keep a single job. Their steps are named the same way: Checkout, Setup
+Bun, Setup Playwright, Run tests, Summary, Upload reports. The nightly matrix runs `qa` and `staging` as separate jobs.
 
 ```mermaid
 flowchart TD
-    PR["Pull request to main"] --> CI["ci.yml: format, lint, @smoke on dev"]
-    PUSH["Push to main"] --> CI
-    SCHED1["Schedule 02:00 UTC"] --> NIGHT["nightly.yml: matrix qa, staging"]
+    SCHED1["Schedule 02:00 UTC"] --> NIGHT["nightly.yml: matrix qa and staging"]
     MANUAL1["Manual run"] --> NIGHT
     SCHED2["Schedule weekdays 06:00 UTC"] --> PROD["prod-smoke.yml: @prod on production"]
     MANUAL2["Manual run"] --> PROD
-    CI --> ART["Upload reports/ artifact"]
-    NIGHT --> ART
+    NIGHT --> ART["Summary and reports/ artifact"]
     PROD --> ART
 ```
 
-_Text alternative:_ pull requests and pushes to `main` run CI on the `dev` environment. A nightly schedule runs smoke and
-integration tests on `qa` and `staging`. A weekday schedule runs `@prod` tests on `production`. All three upload
-`reports/` as an artifact.
+_Text alternative:_ a nightly schedule or a manual run executes the matrix on `qa` and `staging`. A weekday schedule or a
+manual run executes `@prod` tests on `production`. Both write a run summary and upload `reports/` as an artifact.
+
+## Shared actions
+
+Two local composite actions replace the setup steps that used to be copied into each workflow:
+
+| Action           | Path                               | Does                                                                                                                                          |
+| ---------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setup Bun        | `.github/actions/setup-bun`        | Installs Bun, restores the Bun package cache keyed on `bun.lock`, runs `bun install --frozen-lockfile`                                        |
+| Setup Playwright | `.github/actions/setup-playwright` | Reads the installed Playwright version, restores the browser cache, then installs Chromium on a miss or only its system dependencies on a hit |
+
+Both need the repository checked out first. Setup Playwright must run after Setup Bun, because it reads the version from
+the installed dependencies.
+
+## Run summary
+
+After each test run, `scripts/ci-summary.js` writes a short Markdown table to the run's summary page: environment, total
+tests, passed, failed, and skipped. It reads `reports/junit/results.xml`, which Playwright writes when `CI` is set. If the
+file is missing, the summary says so and the step still succeeds, so a summary problem never fails a run.
 
 ## Environments and secrets
 
@@ -40,7 +87,8 @@ can read.
 | `staging`          | `E2E_USERNAME`, `E2E_PASSWORD` | optional                       |
 | `production`       | `E2E_USERNAME`, `E2E_PASSWORD` | required reviewers recommended |
 
-Set them up once. Replace `<owner>/<repo>` with the repository, for example `codewithmmak/playwright-javascript`.
+Set them up once. Replace `<owner>/<repo>` with the repository, for example `codewithmmak/playwright-javascript`. Run
+these as an account with admin rights on the repository.
 
 ```bash
 # Create the environments (idempotent)
@@ -68,42 +116,57 @@ gh secret delete ORANGEHRM_USERNAME --repo <owner>/<repo>
 gh secret delete ORANGEHRM_PASSWORD --repo <owner>/<repo>
 ```
 
-**Forks:** pull requests from forks do not receive environment secrets, so the test steps fail for them. This is expected.
+**Forks:** pull requests from forks do not receive environment secrets, so the smoke stage fails for them. Format and
+Lint still run. This is expected.
 
 ## Branch protection
 
-Protect `main` so that merges require the CI check to pass:
+Protect `main` so that merges require the aggregate **CI** check to pass.
 
-1. _Settings → Branches → Add branch protection rule_ for `main`.
-2. Enable _Require status checks to pass before merging_.
-3. Add the check **Format, lint, and smoke tests (dev)**. It appears after the first CI run.
-4. Optionally require one approving review.
+The protection rule must name the check that the workflow reports. Before the stage split, that was
+"Format, lint, and smoke tests (dev)". That name no longer exists. A rule that still requires it blocks every merge.
 
-Do not turn this on until the CI check is green on `main`. A required check that fails blocks every pull request.
+Safe order when changing the rule:
+
+1. Open the pull request. Its run reports a check named **CI** on the pull request head.
+2. Wait until **CI** is green.
+3. In _Settings → Branches_, change the required check for `main` to **CI**, or run:
+   ```bash
+   gh api --method PUT repos/<owner>/<repo>/branches/main/protection --input protection.json
+   ```
+   where `protection.json` has `required_status_checks.contexts` set to `["CI"]`. This is an admin action.
+4. Merge the pull request normally. Its own **CI** check satisfies the new rule.
+
+Optionally require one approving review as well.
 
 ## Job steps
 
-Every workflow follows the same pattern:
+Every job follows the same pattern:
 
-1. `actions/checkout` (pinned to a commit SHA)
-2. `oven-sh/setup-bun` and `bun install --frozen-lockfile`
-3. `bunx playwright install --with-deps chromium`
-4. The test command, with `TEST_ENV` and the environment's secrets
-5. `actions/upload-artifact` for `reports/`, always, retained for 14 to 30 days
+1. Checkout (`actions/checkout`, pinned to a commit SHA)
+2. Setup Bun (local action, installs locked dependencies)
+3. Setup Playwright (local action, browser cache), for jobs that run tests
+4. The command, with `TEST_ENV` and the environment's secrets
+5. Summary (`scripts/ci-summary.js`), always
+6. Upload `reports/` as an artifact, always, retained for 14 to 30 days
 
-Permissions are `contents: read`. Actions are pinned to commit SHAs. Renovate updates the pins, with a comment naming
-the version (see `renovate.json`).
+Permissions are `contents: read`. Actions are pinned to commit SHAs. Renovate updates the pins, with a comment naming the
+version (see `renovate.json`).
 
 ## Reports
 
-Each run uploads an artifact named for the workflow, the environment, and the run ID. Download it from the run summary.
-Open `monocart/index.html` from the artifact to view the report. See [reporting.md](reporting.md) when it exists.
+Each run uploads an artifact named for the workflow, the environment, and the run ID. The run summary shows the result
+table and names the artifact. Open `monocart/index.html` from the artifact to view the full report. See
+[reporting.md](reporting.md).
 
 ## Troubleshooting
 
-| Symptom                                        | Likely cause                                                                    |
-| ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| `Set E2E_USERNAME and E2E_PASSWORD` in the log | The environment is missing secrets, or the job did not select an environment    |
-| Job waits at "Waiting for approval"            | The `production` environment has required reviewers and this is a scheduled run |
-| CI fails only on a fork pull request           | Forks do not receive secrets (expected)                                         |
-| `bun install --frozen-lockfile` fails          | `bun.lock` is out of date. Run `bun install` locally and commit the lockfile    |
+| Symptom                                                                    | Likely cause                                                                               |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `Set E2E_USERNAME and E2E_PASSWORD` in the Smoke tests log                 | The `dev` Environment is missing secrets                                                   |
+| The CI check is red but no test ran                                        | A format or lint stage failed. Smoke tests is skipped, and CI reports the stage results    |
+| Pull requests wait for a check named "Format, lint, and smoke tests (dev)" | Branch protection still requires the old name. Change it to **CI** (see Branch protection) |
+| Job waits at "Waiting for approval"                                        | The `production` environment has required reviewers and this is a scheduled run            |
+| The smoke stage fails only on a fork pull request                          | Forks do not receive secrets (expected)                                                    |
+| `bun install --frozen-lockfile` fails                                      | `bun.lock` is out of date. Run `bun install` locally and commit the lockfile               |
+| The run summary says "No JUnit results were written"                       | The test step failed before Playwright wrote its results, so check that step's log         |
