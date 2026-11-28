@@ -38,7 +38,8 @@
     "clean": "rimraf reports",
     "report:html": "playwright show-report reports/html",
     "report:monocart": "node scripts/open-report.js",
-    "sauce:check": "node -e \"require('./saucelabs.config.js'); console.log('Sauce config is valid');\""
+    "sauce:check": "node scripts/sauce-check.js",
+    "sauce:run": "saucectl run"
   },
   "keywords": [
     "playwright",
@@ -63,6 +64,7 @@
     "monocart-reporter": "^2.15.1",
     "prettier": "^3.10.1",
     "rimraf": "^6.1.4",
-    "saucectl": "^0.217.0"
+    "saucectl": "^0.217.0",
+    "yaml": "^2.9.1"
   }
 }

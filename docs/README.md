@@ -14,5 +14,6 @@ Start with the [project README](../README.md) for an overview and the commands. 
 | [CI/CD](ci-cd.md)                                | understand the workflows, environments, and secrets                           |
 | [Guardrails](guardrails.md)                      | know which lint, format, and hook checks run, and why                         |
 | [Troubleshooting](troubleshooting.md)            | fix a common failure                                                          |
+| [Sauce Labs](sauce-labs.md)                      | run the suite on Sauce Labs, and see what is and is not verified              |
 | [Architecture decisions](adr/README.md)          | learn why the framework is built the way it is                                |
 | [Test plans](test-plans/orangehrm-login-plan.md) | review the planned scenarios for the OrangeHRM login page                     |

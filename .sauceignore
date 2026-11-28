@@ -1,0 +1,10 @@
+# Files that saucectl must not upload with the test bundle.
+node_modules/
+reports/
+playwright/
+docs/
+.git/
+.github/
+.sauce/
+.env
+.env.*
