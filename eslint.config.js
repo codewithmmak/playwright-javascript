@@ -5,16 +5,7 @@ const playwright = require("eslint-plugin-playwright");
 
 module.exports = [
   {
-    ignores: [
-      "node_modules/",
-      "test-results/",
-      "playwright-report/",
-      "allure-report/",
-      "allure-results/",
-      ".husky/",
-      "dist/",
-      "build/",
-    ],
+    ignores: ["node_modules/", "reports/", "playwright/", ".husky/", "dist/", "build/"],
   },
   js.configs.recommended,
   prettier,
@@ -24,19 +15,16 @@ module.exports = [
       ecmaVersion: "latest",
       sourceType: "commonjs",
       globals: {
-        test: "readonly",
-        expect: "readonly",
-        describe: "readonly",
-        beforeEach: "readonly",
-        afterEach: "readonly",
-        beforeAll: "readonly",
-        afterAll: "readonly",
         console: "readonly",
         process: "readonly",
         Buffer: "readonly",
         __dirname: "readonly",
         __filename: "readonly",
         global: "readonly",
+        URL: "readonly",
+        require: "readonly",
+        module: "writable",
+        exports: "writable",
       },
     },
     rules: {
@@ -54,8 +42,8 @@ module.exports = [
     files: [
       "**/*.config.js",
       "**/playwright.config.js",
-      "**/e2e.config.js",
       "**/saucelabs.config.js",
+      "scripts/**/*.js",
     ],
     rules: {
       "no-unused-vars": "off",
@@ -69,7 +57,8 @@ module.exports = [
     },
   },
   {
-    files: ["**/*.spec.js", "**/*.test.js"],
+    // Test code uses the Playwright globals and rules.
+    files: ["tests/**/*.js", "**/*.spec.js", "**/*.setup.js"],
     plugins: {
       "no-only-tests": noOnlyTests,
       playwright,

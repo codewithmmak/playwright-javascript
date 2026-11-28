@@ -1,7 +1,10 @@
-exports.LoginPage = class LoginPage {
+const { BasePage } = require("./BasePage");
+const { routes } = require("../data/orangehrm");
+
+class LoginPage extends BasePage {
+  /** @param {import('@playwright/test').Page} page */
   constructor(page) {
-    this.page = page;
-    this.heading = page.getByRole("heading", { name: "Login" });
+    super(page);
     this.usernameInput = page.getByPlaceholder("Username");
     this.passwordInput = page.getByPlaceholder("Password");
     this.loginButton = page.getByRole("button", { name: "Login" });
@@ -11,8 +14,8 @@ exports.LoginPage = class LoginPage {
     this.fieldErrors = page.locator(".oxd-input-field-error-message");
   }
 
-  async navigate(url) {
-    await this.page.goto(url);
+  async open() {
+    await this.goto(routes.login);
   }
 
   async enterUsername(username) {
@@ -27,6 +30,10 @@ exports.LoginPage = class LoginPage {
     await this.loginButton.click();
   }
 
+  /**
+   * @param {string} username
+   * @param {string} password
+   */
   async login(username, password) {
     await this.enterUsername(username);
     await this.enterPassword(password);
@@ -36,4 +43,6 @@ exports.LoginPage = class LoginPage {
   async openForgotPassword() {
     await this.forgotPasswordLink.click();
   }
-};
+}
+
+module.exports = { LoginPage };

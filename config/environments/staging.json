@@ -1,0 +1,6 @@
+{
+  "name": "staging",
+  "description": "Staging environment. Placeholder: points at the OrangeHRM demo until a real staging URL is provided.",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com",
+  "readOnly": false
+}

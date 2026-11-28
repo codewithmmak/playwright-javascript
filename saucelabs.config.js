@@ -1,4 +1,4 @@
-const config = require("./e2e.config");
+const config = require("./playwright.config");
 
 // =====================
 // Sauce specific config

@@ -1,0 +1,6 @@
+{
+  "name": "dev",
+  "description": "Development environment. Placeholder: points at the OrangeHRM demo until a real dev URL is provided.",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com",
+  "readOnly": false
+}

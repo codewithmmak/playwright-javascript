@@ -15,26 +15,33 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Format check
-        run: npm run format:check
+        run: bun run format:check
 
       - name: Lint
-        run: npm run lint
+        run: bun run lint
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chrome
+      - name: Install Playwright browser
+        run: bunx playwright install --with-deps chromium
 
       - name: Run tests
-        run: npm run test:ci
+        run: bun run test:ci
         env:
-          ORANGEHRM_USERNAME: ${{ secrets.ORANGEHRM_USERNAME }}
-          ORANGEHRM_PASSWORD: ${{ secrets.ORANGEHRM_PASSWORD }}
+          TEST_ENV: dev
+          # Repository secrets are mapped to the variables the tests read.
+          E2E_USERNAME: ${{ secrets.ORANGEHRM_USERNAME }}
+          E2E_PASSWORD: ${{ secrets.ORANGEHRM_PASSWORD }}
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports/
+          if-no-files-found: ignore

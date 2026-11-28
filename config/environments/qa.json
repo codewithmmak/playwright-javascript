@@ -1,0 +1,6 @@
+{
+  "name": "qa",
+  "description": "QA environment. Placeholder: points at the OrangeHRM demo until a real QA URL is provided.",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com",
+  "readOnly": false
+}
