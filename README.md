@@ -158,7 +158,15 @@ All output goes under `reports/`:
 Each job uses a GitHub Environment, so `E2E_USERNAME` and `E2E_PASSWORD` are scoped per environment. Reports are
 uploaded as artifacts. Setup steps, secrets, and branch protection are in [docs/ci-cd.md](docs/ci-cd.md).
 
-Quality rules and hook details are in [docs/guardrails.md](docs/guardrails.md).
+## Documentation
+
+The full guides are in [docs/](docs/README.md):
+
+- [Getting started](docs/getting-started.md) and [troubleshooting](docs/troubleshooting.md)
+- [Architecture](docs/architecture.md), [environments](docs/environments.md), and [tagging](docs/tagging.md)
+- [Writing tests](docs/writing-tests.md) and [test data](docs/test-data.md)
+- [Reporting](docs/reporting.md), [CI/CD](docs/ci-cd.md), and [guardrails](docs/guardrails.md)
+- [Architecture decisions](docs/adr/README.md)
 
 ## Contributing
 
