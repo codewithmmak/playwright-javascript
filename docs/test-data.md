@@ -69,6 +69,12 @@ The sample suite runs against the public OrangeHRM demo. Its data is shared and 
 - **Environment value:** add it to every file in `config/environments/`. A key missing from one file fails validation.
 - **Credential:** add it to `.env.example` as an empty variable with a comment. Never add a value.
 
+## Accessibility baseline
+
+`src/data/a11y.js` lists the accessibility rules that already fail on the login page. The accessibility test fails only
+on a violation whose rule is not in that list. A regression is caught, and the existing debt stays visible in the file.
+When a violation is fixed in the application, remove its entry, so it cannot come back unnoticed.
+
 ## Factories (not yet)
 
 The framework has no data factories. Add one when a test needs to create records that many tests share. A factory belongs

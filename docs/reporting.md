@@ -22,6 +22,7 @@ screenshots, videos) into `reports/`. In CI it also writes a JUnit XML file. The
 | Playwright HTML report      | `reports/html/`               | every run                            |
 | Traces, screenshots, videos | `reports/test-results/`       | on failure (and a retry trace in CI) |
 | JUnit XML                   | `reports/junit/results.xml`   | CI only                              |
+| JSON (flaky-test count)     | `reports/json/results.json`   | CI only                              |
 
 ## Opening reports
 
@@ -68,9 +69,12 @@ Download an artifact from the run summary, unzip it, and open `monocart/index.ht
 ## Run summary
 
 Each CI, nightly, and production run writes a short table to the run's summary page. It shows the environment, the
-number of tests, passed, failed, and skipped, and names the artifact that holds the full report. The table is built from
-`reports/junit/results.xml` by `scripts/ci-summary.js`. If that file is missing, the summary says so and the run is not
-failed.
+number of tests, passed, failed, flaky, and skipped, and names the artifact that holds the full report. The table is built
+from `reports/junit/results.xml` and `reports/json/results.json` by `scripts/ci-summary.js`.
+
+**Flaky** means a test that failed at least once and then passed on a retry. A flaky test is not a pass. Treat a
+non-zero flaky count as a bug to fix or quarantine, and do not let retries hide it. If the JUnit file is missing, the
+summary says so and the run is not failed.
 
 ## Why Monocart instead of Allure
 
