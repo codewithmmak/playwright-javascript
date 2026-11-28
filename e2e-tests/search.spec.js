@@ -9,7 +9,11 @@ test.describe("Search Tests", () => {
     await homePage.pageTitle();
   });
 
-  test("Verify user is able to select product from navigation list", async ({ page, testData, runtimeData }) => {
+  test("Verify user is able to select product from navigation list", async ({
+    page,
+    testData,
+    runtimeData,
+  }) => {
     const searchPage = new SearchPage(page, testData.catalog);
     await searchPage.navigatetoProductDetailPage();
     await searchPage.pageHeader();

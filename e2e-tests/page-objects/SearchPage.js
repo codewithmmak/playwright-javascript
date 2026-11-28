@@ -9,7 +9,9 @@ exports.SearchPage = class SearchPage {
 
     this.categoryLoc = page.locator(`nav a[href='${this.categoryPath}']`);
     this.productLinkLoc = page.locator(`a[href='${this.productPath}']`).first();
-    this.pageHeaderLoc = page.getByRole("heading", { name: new RegExp(this.productName, "i") }).first();
+    this.pageHeaderLoc = page
+      .getByRole("heading", { name: new RegExp(this.productName, "i") })
+      .first();
   }
 
   async navigatetoProductDetailPage() {
