@@ -66,24 +66,25 @@ Tags:
 
 ## Commands
 
-| Command                           | What it does                                              |
-| --------------------------------- | --------------------------------------------------------- |
-| `bun run test`                    | Run the full suite in the selected environment            |
-| `bun run test:smoke`              | Run `@smoke` tests                                        |
-| `bun run test:integration`        | Run `@integration` tests                                  |
-| `bun run test:prod`               | Run `@prod` tests                                         |
-| `bun run test:dev`                | Full suite with `TEST_ENV=dev`                            |
-| `bun run test:qa`                 | Full suite with `TEST_ENV=qa`                             |
-| `bun run test:staging`            | Full suite with `TEST_ENV=staging`                        |
-| `bun run test:production`         | Full suite with `TEST_ENV=production` (only `@prod` runs) |
-| `bun run test:headed`             | Run with a visible browser                                |
-| `bun run test:ci`                 | Clean `reports/` and run the suite (used by CI)           |
-| `bun run lint` / `lint:fix`       | ESLint, optionally with auto-fix                          |
-| `bun run format` / `format:check` | Prettier, optionally check only                           |
-| `bun run report:html`             | Open the Playwright HTML report                           |
-| `bun run report:monocart`         | Open the Monocart report                                  |
-| `bun run clean`                   | Delete `reports/`                                         |
-| `bun run sauce:check`             | Validate the SauceLabs configuration                      |
+| Command                           | What it does                                                |
+| --------------------------------- | ----------------------------------------------------------- |
+| `bun run test`                    | Run the full suite in the selected environment              |
+| `bun run test:smoke`              | Run `@smoke` tests                                          |
+| `bun run test:integration`        | Run `@integration` tests                                    |
+| `bun run test:prod`               | Run `@prod` tests                                           |
+| `bun run test:dev`                | Full suite with `TEST_ENV=dev`                              |
+| `bun run test:qa`                 | Full suite with `TEST_ENV=qa`                               |
+| `bun run test:staging`            | Full suite with `TEST_ENV=staging`                          |
+| `bun run test:production`         | Full suite with `TEST_ENV=production` (only `@prod` runs)   |
+| `bun run test:headed`             | Run with a visible browser                                  |
+| `bun run test:ci`                 | Clean `reports/` and run the suite (used by CI)             |
+| `bun run lint` / `lint:fix`       | ESLint, optionally with auto-fix                            |
+| `bun run format` / `format:check` | Prettier, optionally check only                             |
+| `bun run report:html`             | Open the Playwright HTML report                             |
+| `bun run report:monocart`         | Open the Monocart report                                    |
+| `bun run clean`                   | Delete `reports/`                                           |
+| `bun run sauce:check`             | Validate the Sauce Labs configuration (`.sauce/config.yml`) |
+| `bun run sauce:run`               | Run on Sauce Labs with saucectl (see docs/sauce-labs.md)    |
 
 `test:prod` filters by the `@prod` tag. `test:production` selects the production environment. They are different:
 `TEST_ENV=production bun run test:prod` combines both.
@@ -106,7 +107,7 @@ Tags:
 ├── scripts/                 helper scripts (opens the Monocart report)
 ├── docs/                    guardrails and test plans
 ├── playwright.config.js     one config for every environment
-├── saucelabs.config.js      SauceLabs cloud execution
+├── .sauce/config.yml        saucectl configuration for Sauce Labs
 ├── eslint.config.js         lint rules
 ├── .github/workflows/       CI
 └── reports/                 generated output (git-ignored)

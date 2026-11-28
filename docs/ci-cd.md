@@ -5,11 +5,12 @@ checks. Each job uses a GitHub Environment, which scopes the credentials to that
 
 ## Workflows
 
-| Workflow         | File                               | Trigger                          | Environment                 | Stages                                    |
-| ---------------- | ---------------------------------- | -------------------------------- | --------------------------- | ----------------------------------------- |
-| CI               | `.github/workflows/ci.yml`         | pull request and push to `main`  | `dev` (smoke stage only)    | Format check, Lint, Smoke tests (dev), CI |
-| Nightly          | `.github/workflows/nightly.yml`    | 02:00 UTC daily, or manual       | `qa` and `staging` (matrix) | Smoke and integration                     |
-| Production smoke | `.github/workflows/prod-smoke.yml` | 06:00 UTC on weekdays, or manual | `production`                | Production smoke (`@prod`)                |
+| Workflow         | File                               | Trigger                          | Environment                 | Stages                                                              |
+| ---------------- | ---------------------------------- | -------------------------------- | --------------------------- | ------------------------------------------------------------------- |
+| CI               | `.github/workflows/ci.yml`         | pull request and push to `main`  | `dev` (smoke stage only)    | Format check, Lint, Smoke tests (dev), CI                           |
+| Nightly          | `.github/workflows/nightly.yml`    | 02:00 UTC daily, or manual       | `qa` and `staging` (matrix) | Smoke and integration                                               |
+| Production smoke | `.github/workflows/prod-smoke.yml` | 06:00 UTC on weekdays, or manual | `production`                | Production smoke (`@prod`)                                          |
+| Sauce Labs       | `.github/workflows/sauce.yml`      | manual only                      | `dev`                       | Validate and run on Sauce Labs (see [sauce-labs.md](sauce-labs.md)) |
 
 ## CI stages
 

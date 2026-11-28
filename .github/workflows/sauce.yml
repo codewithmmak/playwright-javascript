@@ -1,0 +1,34 @@
+name: Sauce Labs
+
+# Manual cloud run on Sauce Labs. Validates the saucectl configuration, then runs it. See docs/sauce-labs.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sauce:
+    name: Sauce Labs run (dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Validate Sauce configuration
+        run: bun run sauce:check
+
+      - name: Run on Sauce Labs
+        run: bun run sauce:run
+        env:
+          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+          SAUCE_ACCESS_KEY: ${{ secrets.SAUCE_ACCESS_KEY }}
+          TEST_ENV: dev
+          E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}

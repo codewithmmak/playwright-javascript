@@ -1,0 +1,19 @@
+# saucectl configuration for Sauce Labs cloud execution. See docs/sauce-labs.md.
+# Credentials come from the environment: SAUCE_USERNAME and SAUCE_ACCESS_KEY.
+apiVersion: v1alpha
+kind: playwright
+rootDir: ./
+sauce:
+  region: us-west-1
+playwright:
+  # Use the version pinned in package.json, so Sauce runs the same Playwright as local runs.
+  # Sauce supports only some Playwright versions; if the run rejects this one, see docs/sauce-labs.md.
+  version: package.json
+  configFile: playwright.config.js
+suites:
+  - name: login-smoke-chromium
+    testMatch:
+      - "tests/auth/login.spec.js"
+    params:
+      browserName: chromium
+      grep: "@smoke"
