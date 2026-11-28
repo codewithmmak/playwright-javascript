@@ -1,6 +1,7 @@
 const js = require("@eslint/js");
 const prettier = require("eslint-config-prettier");
 const noOnlyTests = require("eslint-plugin-no-only-tests");
+const playwright = require("eslint-plugin-playwright");
 
 module.exports = [
   {
@@ -71,8 +72,10 @@ module.exports = [
     files: ["**/*.spec.js", "**/*.test.js"],
     plugins: {
       "no-only-tests": noOnlyTests,
+      playwright,
     },
     rules: {
+      ...playwright.configs["flat/recommended"].rules,
       "no-unused-expressions": "off",
       "no-only-tests/no-only-tests": "error",
     },

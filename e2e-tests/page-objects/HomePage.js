@@ -21,8 +21,4 @@ exports.HomePage = class HomePage {
   async pageTitle() {
     await expect(this.page).toHaveTitle("Acme Store");
   }
-
-  async logo() {
-    await expect(this.logoLoc).toBeVisible();
-  }
 };

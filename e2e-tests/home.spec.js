@@ -7,17 +7,16 @@ test.describe("Home Tests", () => {
     await homePage.navigate();
   });
 
-  test("Verify Home page title", async ({ page }) => {
-    const homePage = new HomePage(page);
-    await homePage.pageTitle();
+  test("@smoke Verify Home page title", async ({ page, testData }) => {
+    await expect(page).toHaveTitle(testData.home.title);
   });
 
-  test("Verify Logo on Home page", async ({ page }) => {
+  test("@smoke Verify Logo on Home page", async ({ page }) => {
     const homePage = new HomePage(page);
-    await homePage.logo();
+    await expect(homePage.logoLoc).toBeVisible();
   });
 
-  test("Verify top navigation on Home page", async ({ page, testData }) => {
+  test("@regression Verify top navigation on Home page", async ({ page, testData }) => {
     const homePage = new HomePage(page);
     await expect(homePage.topNavLinksLoc).toHaveText(testData.home.navLinks);
   });

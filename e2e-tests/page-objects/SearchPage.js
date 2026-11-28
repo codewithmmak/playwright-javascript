@@ -1,5 +1,3 @@
-const { expect } = require("@playwright/test");
-
 exports.SearchPage = class SearchPage {
   constructor(page, catalogData = {}) {
     this.page = page;
@@ -17,9 +15,5 @@ exports.SearchPage = class SearchPage {
   async navigatetoProductDetailPage() {
     await this.categoryLoc.click();
     await this.productLinkLoc.click();
-  }
-
-  async pageHeader() {
-    await expect(this.pageHeaderLoc).toHaveText(this.productName);
   }
 };

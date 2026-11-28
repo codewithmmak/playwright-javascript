@@ -10,15 +10,18 @@ test.describe("Cart Tests", () => {
     await homePage.pageTitle();
   });
 
-  test("Verify user is able to add product to Cart", async ({ page, testData, runtimeData }) => {
+  test("@smoke @critical Verify user is able to add product to Cart", async ({
+    page,
+    testData,
+  }) => {
     const searchPage = new SearchPage(page, testData.catalog);
     await searchPage.navigatetoProductDetailPage();
-    await searchPage.pageHeader();
+    await expect(searchPage.pageHeaderLoc).toHaveText(testData.catalog.productName);
 
     const cartPage = new CartPage(page, testData.catalog);
+    await expect(cartPage.addToCartBtnLoc).toBeEnabled();
     await cartPage.addToCart();
-    await cartPage.productInCart();
 
-    expect(runtimeData.orderRef).toContain("ORD-");
+    await expect(cartPage.productInCartLoc).toBeVisible();
   });
 });

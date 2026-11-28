@@ -85,6 +85,7 @@ test.describe("Home Page", () => {
 
 ```bash
 npm test                     # Run all tests headless
+npm run test:smoke           # Run only @smoke tests (see GUARDRAILS.md, Tags)
 HEADED=true npm test         # Headed mode (watch UI)
 npm run headedTest           # Alias for headed mode
 npx playwright test --debug  # Debug mode with inspector
