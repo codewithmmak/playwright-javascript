@@ -55,7 +55,8 @@ const test = base.test.extend({
 
   /**
    * Automatic guard. In a read-only environment (production), any test that is not tagged
-   * @prod fails before it starts. This catches a --grep override on the command line.
+   * @prod fails before it starts. It backs up the config filter in playwright.config.js, which
+   * is the primary control. A --grep on the command line cannot widen the selection.
    */
   prodGuard: [
     async ({ env }, use, testInfo) => {
