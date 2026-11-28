@@ -1,11 +1,46 @@
+const { AxeBuilder } = require("@axe-core/playwright");
 const { test, expect } = require("../../src/fixtures");
 const { TAGS } = require("../../src/config/tags");
+const { knownLoginViolations } = require("../../src/data/a11y");
 
 // Runs in the `public` project: no saved session, so every test starts logged out.
 test.describe("Login page", () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.open();
   });
+
+  // Read-only: scanning the page changes nothing, so this is allowed in production.
+  test(
+    "Verify login page has no new accessibility violations",
+    { tag: [TAGS.INTEGRATION, TAGS.PROD] },
+    async ({ page, loginPage }) => {
+      // Scan only after the page has rendered. Scanning during load misses violations in late-rendered content,
+      // so wait for the form and the footer, which render last, rather than for network silence.
+      await expect(loginPage.loginButton).toBeVisible();
+      await expect(page.getByText(/OrangeHRM OS/)).toBeVisible();
+      const results = await new AxeBuilder({ page }).analyze();
+      const unexpected = results.violations
+        .filter((violation) => !knownLoginViolations.includes(violation.id))
+        .map((violation) => `${violation.id} (${violation.impact}): ${violation.help}`);
+
+      expect(unexpected, "accessibility violations not in the known baseline").toEqual([]);
+    }
+  );
+
+  // Failed logins can lock accounts, so this runs only outside production. The input is deliberately hostile
+  // to confirm the app treats it as plain text and rejects it.
+  test(
+    "Verify login with special characters in the username is rejected",
+    { tag: [TAGS.INTEGRATION] },
+    async ({ page, loginPage, testData, env }) => {
+      await loginPage.login("' OR '1'='1' --", "not-a-password");
+
+      await expect(
+        loginPage.alert.filter({ hasText: testData.login.messages.invalid })
+      ).toBeVisible();
+      await expect(page).toHaveURL(env.url(testData.routes.login));
+    }
+  );
 
   test(
     "Verify page identity, heading, and logo",

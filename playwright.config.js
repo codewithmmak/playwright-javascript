@@ -36,14 +36,21 @@ const config = {
       },
     ],
     ["html", { outputFolder: path.join(REPORTS_DIR, "html"), open: "never" }],
-    ...(isCI ? [["junit", { outputFile: path.join(REPORTS_DIR, "junit", "results.xml") }]] : []),
+    ...(isCI
+      ? [
+          ["junit", { outputFile: path.join(REPORTS_DIR, "junit", "results.xml") }],
+          // JSON keeps the flaky-test count, which JUnit does not report. Read by scripts/ci-summary.js.
+          ["json", { outputFile: path.join(REPORTS_DIR, "json", "results.json") }],
+        ]
+      : []),
     ["./src/reporters/custom-reporter.js"],
   ],
 
   use: {
     baseURL: env.baseUrl,
     headless: process.env.HEADED !== "true",
-    actionTimeout: 0,
+    // A stuck click fails after 10 seconds with a clear message, instead of waiting for the whole test timeout.
+    actionTimeout: 10 * 1000,
     screenshot: "only-on-failure",
     trace: isCI ? "on-first-retry" : "retain-on-failure",
   },

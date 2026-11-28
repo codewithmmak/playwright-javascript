@@ -6,6 +6,17 @@ const fs = require("fs");
 const path = require("path");
 
 const JUNIT_FILE = path.resolve(__dirname, "..", "reports", "junit", "results.xml");
+const JSON_FILE = path.resolve(__dirname, "..", "reports", "json", "results.json");
+
+/**
+ * Count tests that failed and then passed on retry. JUnit does not report these, so read the JSON report.
+ * @returns {number}
+ */
+function readFlaky() {
+  if (!fs.existsSync(JSON_FILE)) return 0;
+  const report = JSON.parse(fs.readFileSync(JSON_FILE, "utf8"));
+  return report && report.stats && Number.isFinite(report.stats.flaky) ? report.stats.flaky : 0;
+}
 
 /**
  * Read a numeric attribute from the root <testsuites> element.
@@ -45,9 +56,9 @@ function buildSummary(label, artifact) {
   const lines = [
     `### ${label} on \`${env}\`: ${status}`,
     "",
-    "| Environment | Tests | Passed | Failed | Skipped |",
-    "| --- | ---: | ---: | ---: | ---: |",
-    `| ${env} | ${totals.tests} | ${totals.tests - failed - totals.skipped} | ${failed} | ${totals.skipped} |`,
+    "| Environment | Tests | Passed | Failed | Flaky | Skipped |",
+    "| --- | ---: | ---: | ---: | ---: | ---: |",
+    `| ${env} | ${totals.tests} | ${totals.tests - failed - totals.skipped} | ${failed} | ${readFlaky()} | ${totals.skipped} |`,
   ];
   if (artifact) {
     lines.push("", `Full report: download the \`${artifact}\` artifact from this run.`);
