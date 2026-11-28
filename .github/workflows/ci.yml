@@ -35,3 +35,6 @@ jobs:
 
       - name: Run tests
         run: npm run test:ci
+        env:
+          ORANGEHRM_USERNAME: ${{ secrets.ORANGEHRM_USERNAME }}
+          ORANGEHRM_PASSWORD: ${{ secrets.ORANGEHRM_PASSWORD }}
