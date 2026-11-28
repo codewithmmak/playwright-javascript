@@ -1,0 +1,11 @@
+# Store text files with LF line endings in the repository and check them out as LF,
+# regardless of the local core.autocrlf setting (Windows checkouts included).
+* text=auto eol=lf
+
+# Binary assets must never be line-ending converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
+*.pdf binary
