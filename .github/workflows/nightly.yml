@@ -12,6 +12,9 @@ permissions:
 jobs:
   nightly:
     name: Smoke and integration (${{ matrix.environment }})
+    # Scheduled runs stay off until the repository variable ENABLE_SCHEDULED_RUNS is "true".
+    # Manual runs always work. See docs/ci-cd.md, "Turning on scheduled runs".
+    if: github.event_name != 'schedule' || vars.ENABLE_SCHEDULED_RUNS == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: ${{ matrix.environment }}
