@@ -57,6 +57,24 @@ flowchart TD
 _Text alternative:_ a nightly schedule or a manual run executes the matrix on `qa` and `staging`. A weekday schedule or a
 manual run executes `@prod` tests on `production`. Both write a run summary and upload `reports/` as an artifact.
 
+## Turning on scheduled runs
+
+The nightly and production workflows skip their scheduled runs until you turn them on. Without this, the first scheduled
+run would fail, because the `qa`, `staging`, and `production` environments and their secrets do not exist yet. Manual
+runs (`workflow_dispatch`) always work, so you can test each environment first.
+
+Turn them on in this order:
+
+1. Create each environment and set its `E2E_USERNAME` and `E2E_PASSWORD` secrets (see Environments and secrets).
+2. Run each workflow manually and confirm it passes.
+3. Set the repository variable:
+   ```bash
+   gh variable set ENABLE_SCHEDULED_RUNS --body true --repo <owner>/<repo>
+   ```
+
+To pause scheduled runs again, set the variable to any value other than `true`. The skipped scheduled runs show as
+skipped, not failed.
+
 ## Shared actions
 
 Two local composite actions replace the setup steps that used to be copied into each workflow:

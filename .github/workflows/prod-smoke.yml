@@ -18,6 +18,9 @@ concurrency:
 jobs:
   prod-smoke:
     name: Production smoke (read-only)
+    # Scheduled runs stay off until the repository variable ENABLE_SCHEDULED_RUNS is "true".
+    # Manual runs always work. See docs/ci-cd.md, "Turning on scheduled runs".
+    if: github.event_name != 'schedule' || vars.ENABLE_SCHEDULED_RUNS == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
