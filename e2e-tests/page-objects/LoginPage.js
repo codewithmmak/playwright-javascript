@@ -27,6 +27,12 @@ exports.LoginPage = class LoginPage {
     await this.loginButton.click();
   }
 
+  async login(username, password) {
+    await this.enterUsername(username);
+    await this.enterPassword(password);
+    await this.submit();
+  }
+
   async openForgotPassword() {
     await this.forgotPasswordLink.click();
   }
