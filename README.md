@@ -1,181 +1,107 @@
 # Playwright JavaScript Test Framework
 
-End-to-end tests written with [Playwright](https://playwright.dev) and JavaScript. The framework uses the Page Object
-Model, tagged suites (`@smoke`, `@integration`, `@prod`), four environments (dev, qa, staging, production), and
-[Monocart](https://github.com/cenfun/monocart-reporter) reports. It runs with [Bun](https://bun.sh).
+End-to-end tests for the public [OrangeHRM demo](https://opensource-demo.orangehrmlive.com) using
+[Playwright](https://playwright.dev), JavaScript, and [Bun](https://bun.sh). The framework uses Page
+Objects, isolated fixtures, tagged suites, environment configuration, and Monocart reporting.
 
-The sample suite tests the public [OrangeHRM demo](https://opensource-demo.orangehrmlive.com). All four environments
-point at that demo until real URLs are provided.
+This repository is being rebuilt as a focused OrangeHRM regression suite. The first delivery
+establishes a clean authentication baseline; Dashboard, Admin, and PIM coverage will arrive in
+separate pull requests.
 
-## Features
+## Framework principles
 
-- **Page Object Model:** locators and actions live in `src/pages/`. Assertions live in the specs.
-- **Independent data:** application data is in `src/data/`, environment settings in `config/environments/`, and
-  credentials only in environment variables. Each test starts from a clean browser state.
-- **Tags:** `@smoke` (every pull request), `@integration` (nightly), `@prod` (safe for production).
-- **Environments:** select one with `TEST_ENV`. Production is read-only: only `@prod` tests may run there.
-- **Reports:** everything is written under `reports/` (Monocart, HTML, JUnit, traces).
-- **Quality gates:** Prettier, ESLint with Playwright rules, Husky pre-commit hooks, and CI.
+- **Page Object Model:** locators and user actions live in `src/pages/`; assertions stay in specs.
+- **Reusable fixtures:** import `test` and `expect` from `src/fixtures`.
+- **Separated test data:** application routes and expected values live in `src/data/`; credentials
+  come only from environment variables.
+- **Safe coverage:** avoid account-lockout and destructive scenarios against the shared public demo.
+- **Tags:** `@smoke`, `@integration`, and `@prod`; production-tagged tests must remain read-only.
+- **Quality gates:** Prettier, ESLint with Playwright rules, Husky, GitHub Actions, and
+  Monocart/HTML/JUnit reports.
 
 ## Quick start
 
-**Prerequisites:** [Bun](https://bun.sh) 1.1 or later, Node.js 20 or later (Playwright runs on Node), and Git.
+**Prerequisites:** [Bun](https://bun.sh) 1.1 or later, Node.js 20 or later, and Git.
 
 ```bash
 bun install
 bunx playwright install chromium
-cp .env.example .env          # then set E2E_USERNAME and E2E_PASSWORD
+cp .env.example .env
+# Set E2E_USERNAME and E2E_PASSWORD in .env for authenticated tests.
 bun run test:smoke
-bun run report:monocart       # open the report
+bun run report:monocart
 ```
 
 On Windows PowerShell, use `copy .env.example .env`.
 
-## How a run works
+## Current test coverage
 
-```mermaid
-flowchart LR
-    A["TEST_ENV and .env"] --> B["config/environments/[env].json"]
-    B --> C["playwright.config.js: baseURL, reporters, projects"]
-    C --> D{"Environment is production?"}
-    D -- "yes" --> E["Only @prod tests run"]
-    D -- "no" --> F["Tags select tests (--grep)"]
-    E --> G["setup project logs in"]
-    F --> G
-    G --> H["Specs run with saved session"]
-    H --> I["Reports written to reports/"]
-```
+| Module | Status | Coverage direction |
+| --- | --- | --- |
+| Authentication | Initial baseline | Login page, required-field validation, password masking, password-reset navigation, successful session setup |
+| Dashboard | Next PR | Dashboard landing page, navigation and module visibility |
+| Admin | Next PR | Read-only system-user search and filter behavior |
+| PIM | Next PR | Employee directory/search and read-only employee profile navigation |
 
-_Text alternative:_ the environment is chosen from `TEST_ENV`. Production limits the run to `@prod` tests. The setup
-project logs in once and saves the session. The specs then run, and the reports are written to `reports/`.
-
-## Environments and tags
-
-| Environment | `TEST_ENV`      | Read-only | Tags that may run                 |
-| ----------- | --------------- | --------- | --------------------------------- |
-| Development | `dev` (default) | no        | `@smoke`, `@integration`, `@prod` |
-| QA          | `qa`            | no        | `@smoke`, `@integration`, `@prod` |
-| Staging     | `staging`       | no        | `@smoke`, `@integration`, `@prod` |
-| Production  | `production`    | **yes**   | `@prod` only                      |
-
-Tags:
-
-- `@smoke`: fast checks of core pages. Runs on every pull request.
-- `@integration`: multi-step flows across pages. Runs nightly on QA and staging.
-- `@prod`: read-only checks safe for production. A test can carry several tags, for example `@smoke @prod`.
+The public demo uses shared data that may be reset or changed. Tests should prefer stable, read-only
+assertions. Do not add employee creation, editing, deletion, or other data-changing tests unless
+isolated test data and reliable cleanup are available.
 
 ## Commands
 
-| Command                           | What it does                                                |
-| --------------------------------- | ----------------------------------------------------------- |
-| `bun run test`                    | Run the full suite in the selected environment              |
-| `bun run test:smoke`              | Run `@smoke` tests                                          |
-| `bun run test:integration`        | Run `@integration` tests                                    |
-| `bun run test:prod`               | Run `@prod` tests                                           |
-| `bun run test:dev`                | Full suite with `TEST_ENV=dev`                              |
-| `bun run test:qa`                 | Full suite with `TEST_ENV=qa`                               |
-| `bun run test:staging`            | Full suite with `TEST_ENV=staging`                          |
-| `bun run test:production`         | Full suite with `TEST_ENV=production` (only `@prod` runs)   |
-| `bun run test:headed`             | Run with a visible browser                                  |
-| `bun run test:ci`                 | Clean `reports/` and run the suite (used by CI)             |
-| `bun run lint` / `lint:fix`       | ESLint, optionally with auto-fix                            |
-| `bun run format` / `format:check` | Prettier, optionally check only                             |
-| `bun run report:html`             | Open the Playwright HTML report                             |
-| `bun run report:monocart`         | Open the Monocart report                                    |
-| `bun run clean`                   | Delete `reports/`                                           |
-| `bun run sauce:check`             | Validate the Sauce Labs configuration (`.sauce/config.yml`) |
-| `bun run sauce:run`               | Run on Sauce Labs with saucectl (see docs/sauce-labs.md)    |
-
-`test:prod` filters by the `@prod` tag. `test:production` selects the production environment. They are different:
-`TEST_ENV=production bun run test:prod` combines both.
+| Command | Purpose |
+| --- | --- |
+| `bun run test` | Run the full suite in the selected environment |
+| `bun run test:smoke` | Run tests tagged `@smoke` |
+| `bun run test:integration` | Run tests tagged `@integration` |
+| `bun run test:prod` | Run read-only tests tagged `@prod` |
+| `bun run test:headed` | Run with a visible browser |
+| `bun run test:ci` | Clean reports and run the suite |
+| `bun run lint` / `bun run lint:fix` | Run ESLint / apply safe fixes |
+| `bun run format` / `bun run format:check` | Format / check formatting |
+| `bun run report:html` | Open the Playwright HTML report |
+| `bun run report:monocart` | Open the Monocart report |
+| `bun run clean` | Delete generated reports |
 
 ## Project structure
 
 ```
 .
-├── config/environments/     dev, qa, staging, production settings (base URL, read-only flag)
+├── config/environments/     Environment base URLs and safety flags
 ├── src/
-│   ├── config/              environment loader, tag constants, shared paths
-│   ├── data/                application routes and expected values
-│   ├── fixtures/            Playwright fixtures and the production guard
-│   ├── pages/               page objects (BasePage and one class per page)
-│   └── reporters/           custom console reporter
+│   ├── config/              Environment loader, tags, shared paths
+│   ├── data/                OrangeHRM routes and expected values
+│   ├── fixtures/            Playwright fixtures and production guard
+│   ├── pages/               Reusable page objects
+│   └── reporters/           Custom reporter
 ├── tests/
-│   ├── auth/                login setup and login page tests
-│   ├── dashboard/           dashboard tests
-│   └── admin/               admin user tests
-├── scripts/                 helper scripts (opens the Monocart report)
-├── docs/                    guardrails and test plans
-├── playwright.config.js     one config for every environment
-├── .sauce/config.yml        saucectl configuration for Sauce Labs
-├── eslint.config.js         lint rules
-├── .github/workflows/       CI
-└── reports/                 generated output (git-ignored)
+│   └── auth/                Login page and authentication setup
+├── scripts/                 CI/report helper scripts
+├── docs/                    Framework and test authoring guides
+├── playwright.config.js
+└── .github/workflows/       CI, nightly, audit and optional Sauce Labs
 ```
 
-## Writing a test
+## Test authoring rules
 
-```javascript
-const { test, expect } = require("../../src/fixtures");
-const { TAGS } = require("../../src/config/tags");
+- Every test has at least one tag from `src/config/tags.js`.
+- Every spec imports the shared fixtures from `src/fixtures`.
+- Prefer role, label, and placeholder locators; explain any necessary CSS selector.
+- Keep assertions in specs and page objects focused on interactions.
+- Avoid fixed sleeps, shared mutable state, and dependencies between tests.
+- Keep credentials, browser state, and reports out of Git.
+- Do not tag a test `@prod` unless it is demonstrably read-only.
 
-test.describe("Dashboard", () => {
-  test.beforeEach(async ({ dashboardPage }) => {
-    await dashboardPage.open();
-  });
+See [AGENTS.md](AGENTS.md) and the [documentation index](docs/README.md) before changing the
+framework.
 
-  test(
-    "Verify dashboard title and breadcrumb",
-    { tag: [TAGS.SMOKE, TAGS.PROD] },
-    async ({ page, dashboardPage, testData }) => {
-      await expect(page).toHaveTitle(testData.dashboard.title);
-      await expect(dashboardPage.breadcrumb).toHaveText(testData.dashboard.breadcrumb);
-    }
-  );
-});
-```
+## Reports and CI
 
-Rules: import `test` from `src/fixtures`, tag every test, keep assertions in the spec, and never use fixed sleeps.
-
-## Reports
-
-All output goes under `reports/`:
-
-| Output                 | Location                                                            |
-| ---------------------- | ------------------------------------------------------------------- |
-| Monocart report        | `reports/monocart/index.html` (open with `bun run report:monocart`) |
-| Playwright HTML report | `reports/html/` (open with `bun run report:html`)                   |
-| JUnit XML (CI)         | `reports/junit/results.xml`                                         |
-| Traces and screenshots | `reports/test-results/`                                             |
-
-## CI
-
-| Workflow         | When                                  | Environment     | Runs                                                      |
-| ---------------- | ------------------------------------- | --------------- | --------------------------------------------------------- |
-| `ci.yml`         | every pull request and push to `main` | `dev` (smoke)   | format check and lint in parallel, then `@smoke`, then CI |
-| `nightly.yml`    | 02:00 UTC daily, or on demand         | `qa`, `staging` | `@smoke` and `@integration`                               |
-| `prod-smoke.yml` | weekdays 06:00 UTC, or on demand      | `production`    | `@prod` only (read-only)                                  |
-
-The CI workflow shows each stage as its own job. The aggregate **CI** check is the one branch protection requires.
-Each run writes a summary table and uploads `reports/`. See [docs/ci-cd.md](docs/ci-cd.md).
-
-Each job uses a GitHub Environment, so `E2E_USERNAME` and `E2E_PASSWORD` are scoped per environment. Reports are
-uploaded as artifacts. Setup steps, secrets, and branch protection are in [docs/ci-cd.md](docs/ci-cd.md).
-
-## Documentation
-
-The full guides are in [docs/](docs/README.md):
-
-- [Getting started](docs/getting-started.md) and [troubleshooting](docs/troubleshooting.md)
-- [Architecture](docs/architecture.md), [environments](docs/environments.md), and [tagging](docs/tagging.md)
-- [Writing tests](docs/writing-tests.md) and [test data](docs/test-data.md)
-- [Reporting](docs/reporting.md), [CI/CD](docs/ci-cd.md), and [guardrails](docs/guardrails.md)
-- [Architecture decisions](docs/adr/README.md)
-
-## Contributing
-
-Read [AGENTS.md](AGENTS.md) before making changes. Keep pull requests small, and update this README and the
-relevant doc in the same pull request as any change to scripts, environments, tags, or quality gates.
+Generated output is written under `reports/`: Monocart HTML, Playwright HTML, JUnit XML, traces,
+and failure screenshots. GitHub Actions runs formatting, lint, and smoke checks on pull requests.
+Nightly and production workflows are configured separately; because the current environment files
+are placeholders for the same public demo, do not treat their labels as independent deployment
+environments.
 
 ## License
 
