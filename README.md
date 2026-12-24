@@ -4,10 +4,6 @@ End-to-end tests for the public [OrangeHRM demo](https://opensource-demo.orangeh
 [Playwright](https://playwright.dev), JavaScript, and [Bun](https://bun.sh). The framework uses Page
 Objects, isolated fixtures, tagged suites, environment configuration, and Monocart reporting.
 
-This repository is being rebuilt as a focused OrangeHRM regression suite. The first delivery
-establishes a clean authentication baseline; Dashboard, Admin, and PIM coverage will arrive in
-separate pull requests.
-
 ## Framework principles
 
 - **Page Object Model:** locators and user actions live in `src/pages/`; assertions stay in specs.
@@ -36,12 +32,12 @@ On Windows PowerShell, use `copy .env.example .env`.
 
 ## Current test coverage
 
-| Module | Status | Coverage direction |
+| Module | Status | Coverage |
 | --- | --- | --- |
-| Authentication | Initial baseline | Login page, required-field validation, password masking, password-reset navigation, successful session setup |
-| Dashboard | Next PR | Dashboard landing page, navigation and module visibility |
-| Admin | Next PR | Read-only system-user search and filter behavior |
-| PIM | Next PR | Employee directory/search and read-only employee profile navigation |
+| Authentication | Implemented | Login page, required-field validation, password masking, password-reset navigation |
+| Dashboard | Implemented | Authenticated landing page and primary module navigation |
+| Admin | Implemented | System Users workspace and read-only username search |
+| PIM | Implemented | Employee Information workspace and read-only employee ID search |
 
 The public demo uses shared data that may be reset or changed. Tests should prefer stable, read-only
 assertions. Do not add employee creation, editing, deletion, or other data-changing tests unless
@@ -75,7 +71,10 @@ isolated test data and reliable cleanup are available.
 │   ├── pages/               Reusable page objects
 │   └── reporters/           Custom reporter
 ├── tests/
-│   └── auth/                Login page and authentication setup
+│   ├── auth/                Login page and authentication setup
+│   ├── dashboard/           Dashboard regression tests
+│   ├── admin/               Admin regression tests
+│   └── pim/                 PIM regression tests
 ├── scripts/                 CI/report helper scripts
 ├── docs/                    Framework and test authoring guides
 ├── playwright.config.js
