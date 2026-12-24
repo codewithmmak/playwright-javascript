@@ -38,6 +38,7 @@ On Windows PowerShell, use `copy .env.example .env`.
 | Dashboard      | Implemented | Authenticated landing page and primary module navigation                           |
 | Admin          | Implemented | System Users workspace and read-only username search                               |
 | PIM            | Implemented | Employee Information workspace and read-only employee ID search                    |
+
 The public demo uses shared data that may be reset or changed. Tests should prefer stable, read-only
 assertions. Do not add employee creation, editing, deletion, or other data-changing tests unless
 isolated test data and reliable cleanup are available.
