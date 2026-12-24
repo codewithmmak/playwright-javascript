@@ -26,7 +26,9 @@ test.describe("Admin: system users", () => {
 
       await expect(adminUsersPage.recordsCount).toBeVisible();
       await expect(adminUsersPage.resultRows).toHaveCount(1);
-      await expect(adminUsersPage.resultRows.first()).toContainText(testData.adminUsers.searchUsername);
+      await expect(adminUsersPage.resultRows.first()).toContainText(
+        testData.adminUsers.searchUsername
+      );
       await expect(adminUsersPage.resultRows.first()).toContainText("Admin");
       await expect(adminUsersPage.resultRows.first()).toContainText("Enabled");
     }
