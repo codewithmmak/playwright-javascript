@@ -1,17 +1,23 @@
 # Playwright JavaScript Test Framework
 
-End-to-end tests for the public [OrangeHRM demo](https://opensource-demo.orangehrmlive.com) using [Playwright](https://playwright.dev), JavaScript, and [Bun](https://bun.sh). The framework uses Page Objects, isolated fixtures, tagged suites, environment configuration, and Monocart reporting.
+End-to-end tests for the public [OrangeHRM demo](https://opensource-demo.orangehrmlive.com) using
+[Playwright](https://playwright.dev), JavaScript, and [Bun](https://bun.sh). The framework uses Page
+Objects, isolated fixtures, tagged suites, environment configuration, and Monocart reporting.
 
-This repository is being rebuilt as a focused OrangeHRM regression suite. The first delivery establishes a clean authentication baseline; Dashboard, Admin, and PIM coverage will arrive in separate pull requests.
+This repository is being rebuilt as a focused OrangeHRM regression suite. The first delivery
+establishes a clean authentication baseline; Dashboard, Admin, and PIM coverage will arrive in
+separate pull requests.
 
 ## Framework principles
 
 - **Page Object Model:** locators and user actions live in `src/pages/`; assertions stay in specs.
 - **Reusable fixtures:** import `test` and `expect` from `src/fixtures`.
-- **Separated test data:** application routes and expected values live in `src/data/`; credentials come only from environment variables.
+- **Separated test data:** application routes and expected values live in `src/data/`; credentials
+  come only from environment variables.
 - **Safe coverage:** avoid account-lockout and destructive scenarios against the shared public demo.
 - **Tags:** `@smoke`, `@integration`, and `@prod`; production-tagged tests must remain read-only.
-- **Quality gates:** Prettier, ESLint with Playwright rules, Husky, GitHub Actions, and Monocart/HTML/JUnit reports.
+- **Quality gates:** Prettier, ESLint with Playwright rules, Husky, GitHub Actions, and
+  Monocart/HTML/JUnit reports.
 
 ## Quick start
 
@@ -37,7 +43,9 @@ On Windows PowerShell, use `copy .env.example .env`.
 | Admin | Next PR | Read-only system-user search and filter behavior |
 | PIM | Next PR | Employee directory/search and read-only employee profile navigation |
 
-The public demo uses shared data that may be reset or changed. Tests should prefer stable, read-only assertions. Do not add employee creation, editing, deletion, or other data-changing tests unless isolated test data and reliable cleanup are available.
+The public demo uses shared data that may be reset or changed. Tests should prefer stable, read-only
+assertions. Do not add employee creation, editing, deletion, or other data-changing tests unless
+isolated test data and reliable cleanup are available.
 
 ## Commands
 
@@ -84,11 +92,16 @@ The public demo uses shared data that may be reset or changed. Tests should pref
 - Keep credentials, browser state, and reports out of Git.
 - Do not tag a test `@prod` unless it is demonstrably read-only.
 
-See [AGENTS.md](AGENTS.md) and the [documentation index](docs/README.md) before changing the framework.
+See [AGENTS.md](AGENTS.md) and the [documentation index](docs/README.md) before changing the
+framework.
 
 ## Reports and CI
 
-Generated output is written under `reports/`: Monocart HTML, Playwright HTML, JUnit XML, traces, and failure screenshots. GitHub Actions runs formatting, lint, and smoke checks on pull requests. Nightly and production workflows are configured separately; because the current environment files are placeholders for the same public demo, do not treat their labels as independent deployment environments.
+Generated output is written under `reports/`: Monocart HTML, Playwright HTML, JUnit XML, traces,
+and failure screenshots. GitHub Actions runs formatting, lint, and smoke checks on pull requests.
+Nightly and production workflows are configured separately; because the current environment files
+are placeholders for the same public demo, do not treat their labels as independent deployment
+environments.
 
 ## License
 
