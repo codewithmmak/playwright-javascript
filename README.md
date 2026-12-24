@@ -37,8 +37,7 @@ On Windows PowerShell, use `copy .env.example .env`.
 | Authentication | Implemented | Login page, required-field validation, password masking, password-reset navigation |
 | Dashboard      | Implemented | Authenticated landing page and primary module navigation                           |
 | Admin          | Implemented | System Users workspace and read-only username search                               |
-| PIM            | Implemented | Employee Information workspace and read-only employee ID search                    | Implemented | Employee Information workspace and read-only employee ID search            |
-
+| PIM            | Implemented | Employee Information workspace and read-only employee ID search                    |
 The public demo uses shared data that may be reset or changed. Tests should prefer stable, read-only
 assertions. Do not add employee creation, editing, deletion, or other data-changing tests unless
 isolated test data and reliable cleanup are available.
@@ -57,7 +56,7 @@ isolated test data and reliable cleanup are available.
 | `bun run format` / `bun run format:check` | Format / check formatting                      |
 | `bun run report:html`                     | Open the Playwright HTML report                |
 | `bun run report:monocart`                 | Open the Monocart report                       |
-| `bun run clean`                            | Delete generated reports                       | Delete generated reports                    |
+| `bun run clean`                            | Delete generated reports                       |
 
 ## Project structure
 
