@@ -14,8 +14,13 @@ class DashboardPage extends BasePage {
   }
 
   /** @param {string} name Main menu entry, for example "Admin". */
+  moduleLink(name) {
+    return this.page.getByRole("link", { name, exact: true }).first();
+  }
+
+  /** @param {string} name Main menu entry, for example "Admin". */
   async openModule(name) {
-    await this.page.getByRole("link", { name, exact: true }).first().click();
+    await this.moduleLink(name).click();
   }
 }
 
