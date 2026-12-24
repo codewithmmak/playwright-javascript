@@ -7,6 +7,7 @@ const routes = Object.freeze({
   passwordReset: "/web/index.php/auth/requestPasswordResetCode",
   dashboard: "/web/index.php/dashboard/index",
   adminUsers: "/web/index.php/admin/viewSystemUsers",
+  pimEmployees: "/web/index.php/pim/viewEmployeeList",
 });
 
 const login = Object.freeze({
@@ -47,10 +48,17 @@ const adminUsers = Object.freeze({
   unknownUsername: "zz-no-such-user-9371",
 });
 
+const pim = Object.freeze({
+  heading: "Employee Information",
+  // Numeric and deliberately outside the normal demo employee ID range.
+  unknownEmployeeId: "999999999",
+});
+
 module.exports = Object.freeze({
   routes,
   login,
   passwordReset,
   dashboard,
   adminUsers,
+  pim,
 });
