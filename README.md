@@ -33,7 +33,7 @@ On Windows PowerShell, use `copy .env.example .env`.
 | Module | Status | Coverage direction |
 | --- | --- | --- |
 | Authentication | Initial baseline | Login page, required-field validation, password masking, password-reset navigation, successful session setup |
-| Dashboard | Next PR | Dashboard landing page, navigation and module visibility |
+| Dashboard | Implemented | Authenticated landing page and primary module navigation |
 | Admin | Next PR | Read-only system-user search and filter behavior |
 | PIM | Next PR | Employee directory/search and read-only employee profile navigation |
 
