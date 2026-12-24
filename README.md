@@ -32,12 +32,12 @@ On Windows PowerShell, use `copy .env.example .env`.
 
 ## Current test coverage
 
-| Module         | Status      | Coverage                                                                    |
-| -------------- | ----------- | --------------------------------------------------------------------------- |
+| Module         | Status      | Coverage                                                                           |
+| -------------- | ----------- | ---------------------------------------------------------------------------------- |
 | Authentication | Implemented | Login page, required-field validation, password masking, password-reset navigation |
-| Dashboard      | Implemented | Authenticated landing page and primary module navigation                   |
-| Admin          | Implemented | System Users workspace and read-only username search                       |
-| PIM            | Implemented | Employee Information workspace and read-only employee ID search            |
+| Dashboard      | Implemented | Authenticated landing page and primary module navigation                           |
+| Admin          | Implemented | System Users workspace and read-only username search                               |
+| PIM            | Implemented | Employee Information workspace and read-only employee ID search                    | Implemented | Employee Information workspace and read-only employee ID search            |
 
 The public demo uses shared data that may be reset or changed. Tests should prefer stable, read-only
 assertions. Do not add employee creation, editing, deletion, or other data-changing tests unless
@@ -45,19 +45,19 @@ isolated test data and reliable cleanup are available.
 
 ## Commands
 
-| Command                          | Purpose                                     |
-| -------------------------------- | ------------------------------------------- |
-| `bun run test`                  | Run the full suite in the selected environment |
-| `bun run test:smoke`            | Run tests tagged `@smoke`                  |
-| `bun run test:integration`      | Run tests tagged `@integration`            |
-| `bun run test:prod`             | Run read-only tests tagged `@prod`         |
-| `bun run test:headed`            | Run with a visible browser                  |
-| `bun run test:ci`                | Clean reports and run the suite             |
-| `bun run lint` / `bun run lint:fix` | Run ESLint / apply safe fixes            |
-| `bun run format` / `bun run format:check` | Format / check formatting          |
-| `bun run report:html`            | Open the Playwright HTML report             |
-| `bun run report:monocart`         | Open the Monocart report                    |
-| `bun run clean`                  | Delete generated reports                    |
+| Command                                   | Purpose                                         |
+| ----------------------------------------- | ----------------------------------------------- |
+| `bun run test`                            | Run the full suite in the selected environment |
+| `bun run test:smoke`                      | Run tests tagged `@smoke`                      |
+| `bun run test:integration`                | Run tests tagged `@integration`                |
+| `bun run test:prod`                       | Run read-only tests tagged `@prod`             |
+| `bun run test:headed`                     | Run with a visible browser                     |
+| `bun run test:ci`                         | Clean reports and run the suite                |
+| `bun run lint` / `bun run lint:fix`       | Run ESLint / apply safe fixes                  |
+| `bun run format` / `bun run format:check` | Format / check formatting                      |
+| `bun run report:html`                     | Open the Playwright HTML report                |
+| `bun run report:monocart`                 | Open the Monocart report                       |
+| `bun run clean`                            | Delete generated reports                       | Delete generated reports                    |
 
 ## Project structure
 
