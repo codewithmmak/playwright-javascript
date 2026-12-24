@@ -34,7 +34,7 @@ On Windows PowerShell, use `copy .env.example .env`.
 | --- | --- | --- |
 | Authentication | Initial baseline | Login page, required-field validation, password masking, password-reset navigation, successful session setup |
 | Dashboard | Implemented | Authenticated landing page and primary module navigation |
-| Admin | Next PR | Read-only system-user search and filter behavior |
+| Admin | Implemented | System Users workspace and read-only username search |
 | PIM | Next PR | Employee directory/search and read-only employee profile navigation |
 
 The public demo uses shared data that may be reset or changed. Tests should prefer stable, read-only assertions. Do not add employee creation, editing, deletion, or other data-changing tests unless isolated test data and reliable cleanup are available.
