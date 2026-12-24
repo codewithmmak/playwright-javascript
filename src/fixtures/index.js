@@ -4,6 +4,7 @@ const { TAGS } = require("../config/tags");
 const { LoginPage } = require("../pages/LoginPage");
 const { DashboardPage } = require("../pages/DashboardPage");
 const { AdminUsersPage } = require("../pages/AdminUsersPage");
+const { PimEmployeesPage } = require("../pages/PimEmployeesPage");
 const testData = require("../data/orangehrm");
 
 // Name of the project that logs in and saves the session. It is a prerequisite, not a test.
@@ -51,6 +52,10 @@ const test = base.test.extend({
 
   adminUsersPage: async ({ page }, use) => {
     await use(new AdminUsersPage(page));
+  },
+
+  pimEmployeesPage: async ({ page }, use) => {
+    await use(new PimEmployeesPage(page));
   },
 
   /**
